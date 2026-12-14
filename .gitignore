@@ -1,98 +1,145 @@
-# =========================
+# ============================================================
 # Python
-# =========================
+# ============================================================
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
 
-# =========================
-# Virtual Environment
-# =========================
+# ============================================================
+# Virtual Environments
+# ============================================================
 .venv/
 venv/
 env/
 ENV/
 
-# =========================
-# Environment Variables
-# =========================
+# ============================================================
+# Environment Variables & Secrets
+# ============================================================
 .env
 .env.*
 !.env.example
 
-# =========================
-# IDE & Editor
-# =========================
+# ============================================================
+# IDE & Editors
+# ============================================================
 .vscode/
 .idea/
 *.swp
 *.swo
+*~
 
-# =========================
-# Jupyter Notebook
-# =========================
+# ============================================================
+# Jupyter
+# ============================================================
 .ipynb_checkpoints/
-*.ipynb_checkpoints
 
-# =========================
-# Data
-# =========================
+# ============================================================
+# Python Testing & Cache
+# ============================================================
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+
+# ============================================================
+# Python Build & Distribution
+# ============================================================
+build/
+dist/
+wheels/
+*.egg-info/
+
+# ============================================================
+# Dataset & Generated Data
+# Keep only directory placeholders.
+# ============================================================
+
 data/raw/*
 !data/raw/.gitkeep
 
 data/processed/*
 !data/processed/.gitkeep
 
+data/indexes/*
+!data/indexes/.gitkeep
+
+# Evaluation benchmark files are intentionally tracked.
+# Keep queries and qrels for reproducible experiments.
 data/evaluation/*
 !data/evaluation/.gitkeep
+!data/evaluation/cranfield/
+!data/evaluation/litsearch/
 
-# =========================
+data/evaluation/cranfield/*
+!data/evaluation/cranfield/queries.jsonl
+!data/evaluation/cranfield/qrels.tsv
+
+data/evaluation/litsearch/*
+!data/evaluation/litsearch/queries.jsonl
+!data/evaluation/litsearch/qrels.tsv
+
+# ============================================================
 # Model Weights & Checkpoints
-# =========================
+# ============================================================
 *.pt
 *.pth
 *.ckpt
 *.safetensors
 *.onnx
 *.gguf
-models/
-checkpoints/
 
-# =========================
-# Vector Database & Index
-# =========================
+# ============================================================
+# Vector Databases & Generated Storage
+# ============================================================
 storage/*
 !storage/.gitkeep
 
-*.faiss
-*.index
 chroma_db/
 qdrant_storage/
-*.sqlite3
+*.faiss
+*.index
 
-# =========================
+# ============================================================
 # Logs & Cache
-# =========================
+# ============================================================
 *.log
 logs/
 .cache/
 cache/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
+tmp/
+temp/
 
-# =========================
-# Build & Distribution
-# =========================
-build/
-dist/
-*.egg-info/
+# ============================================================
+# Generated Experiment Outputs
+# ============================================================
+results/
+reports/generated/
+outputs/
 
-# =========================
-# OS
-# =========================
+# ============================================================
+# Operating System
+# ============================================================
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ============================================================
+# Notebook temporary files
+# ============================================================
+*.ipynb_checkpoints
+
+# Generated JSON / JSONL artifacts
+data/processed/**/*.json
+data/processed/**/*.jsonl
+data/indexes/**/*.json
+data/indexes/**/*.jsonl
+data/raw/**/*.json
+data/raw/**/*.jsonl

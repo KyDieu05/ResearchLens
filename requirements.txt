@@ -1,55 +1,36 @@
-# =========================
-# Core
-# =========================
+# Runtime dependencies for the classical IR research milestone.
 numpy
-pandas
-python-dotenv
-pydantic
-pydantic-settings
+nltk
 PyYAML
-tqdm
-
-# =========================
-# Information Retrieval
-# =========================
-rank-bm25
 scikit-learn
-sentence-transformers
-faiss-cpu
+datasets
 
-# =========================
-# NLP & LLM
-# =========================
-transformers
-torch
-google-genai
-
-# =========================
-# Document Ingestion
-# =========================
-requests
-httpx
-beautifulsoup4
-feedparser
-pymupdf
-pymupdf4llm
-
-# =========================
-# Backend
-# =========================
-fastapi
-uvicorn[standard]
-python-multipart
-
-# =========================
-# Evaluation
-# =========================
-ranx
-ragas
-
-# =========================
-# Development & Testing
-# =========================
+# Test runner.
 pytest
-pytest-cov
-ruff
+
+# Previously listed dependencies are retained below as comments for reference.
+# They are not required for the current TF-IDF/BM25 benchmark milestone.
+# pandas
+# python-dotenv
+# pydantic
+# pydantic-settings
+# tqdm
+# rank-bm25
+# sentence-transformers
+# faiss-cpu
+# transformers
+# torch
+# google-genai
+# requests
+# httpx
+# beautifulsoup4
+# feedparser
+# pymupdf
+# pymupdf4llm
+# fastapi
+# uvicorn[standard]
+# python-multipart
+# ranx
+# ragas
+# pytest-cov
+# ruff

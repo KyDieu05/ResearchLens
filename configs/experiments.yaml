@@ -1,0 +1,32 @@
+# Benchmark design placeholders. Set method choices and numeric parameters only
+# after they are confirmed in the research protocol.
+datasets:
+  - cranfield
+  - litsearch
+
+term_selection:
+  T1:
+    enabled: true
+    method: none
+  T2:
+    enabled: true
+    method: document_frequency
+    min_df: 2
+    max_df_ratio: 0.85
+
+ranking_models:
+  - tfidf
+  - bm25
+
+index_structures:
+  - inverted
+  - positional
+
+evaluation_metrics:
+  - precision
+  - recall
+  - f1
+  - average_precision
+  - mean_average_precision
+  - mrr
+  - ndcg

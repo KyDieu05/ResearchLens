@@ -5,15 +5,17 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "researchlens"
 version = "0.1.0"
-description = "A trustworthy academic research assistant powered by hybrid IR and RAG."
+description = "A reproducible classical information retrieval research project."
 readme = "README.md"
-requires-python = ">=3.11,<3.13"
+requires-python = ">=3.11"
 license = "MIT"
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = [
     "ingestion*",
+    "preprocessing*",
+    "indexing*",
     "retrieval*",
     "rag*",
     "truth_reader*",
@@ -25,6 +27,7 @@ include = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
+addopts = "-ra"
 
 [tool.ruff]
 line-length = 88

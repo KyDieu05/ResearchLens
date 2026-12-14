@@ -1,3 +1,5 @@
+# Existing application defaults are retained for compatibility. Define
+# confirmed benchmark parameters in experiments.yaml rather than inferring them.
 project:
   name: ResearchLens
   version: 0.1.0
@@ -14,6 +16,22 @@ data:
     raw: data/raw
     processed: data/processed
     evaluation: data/evaluation
+
+preprocessing:
+  tokenizer: nltk_word_tokenize
+  lowercase: true
+  alphabetic_only: true
+  stopword_removal: true
+  stopword_language: english
+  stemmer: porter
+
+term_selection:
+  T1:
+    enabled: true
+    method: none
+  T2:
+    enabled: true
+    method: document_frequency
 
 retrieval:
   default_method: hybrid
