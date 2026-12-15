@@ -4,19 +4,48 @@ from __future__ import annotations
 
 from typing import Any
 
-from datasets import load_dataset
 import ir_datasets
+from datasets import load_dataset
 
 from ingestion.schema import Document, Qrel, Query
 
+CONTENT_POLICY = "cranfield-body_litsearch-title-abstract-v1"
 
-def _strip_leading_title(title: str, body: str) -> str:
-    """Remove duplicate leading title from body text when both normalize cleanly."""
-    t_norm = " ".join(title.split())
-    b_norm = " ".join(body.split())
-    if t_norm and b_norm.startswith(t_norm):
-        return b_norm[len(t_norm) :].strip()
-    return body
+
+MISSING_VALUES = {
+    "",
+    "none",
+    "null",
+    "nan",
+    "''",
+    '""',
+}
+
+
+def clean_text(value: Any) -> str:
+    """
+    Convert a source value into clean text.
+
+    Missing values become an empty string.
+    Other values are converted to strings and stripped.
+    """
+    if value is None:
+        return ""
+
+    if not isinstance(value, str):
+        value = str(value)
+
+    value = value.strip()
+
+    if value.lower() in MISSING_VALUES:
+        return ""
+
+    return value
+
+
+def join_text_fields(*values: Any) -> str:
+    """Join non-empty text fields with a newline."""
+    return "\n".join(text for value in values if (text := clean_text(value)))
 
 
 def load_cranfield_raw(dataset_id: str = "cranfield") -> tuple[list[Document], list[Query], list[Qrel], dict[str, Any]]:
@@ -24,18 +53,14 @@ def load_cranfield_raw(dataset_id: str = "cranfield") -> tuple[list[Document], l
     ds = ir_datasets.load(dataset_id)
 
     docs: list[Document] = []
-    title_stripped_count = 0
     for d in ds.docs_iter():
-        title = (d.title or "").strip()
-        raw_text = (d.text or "").strip()
-        cleaned_body = _strip_leading_title(title, raw_text)
-        if cleaned_body != raw_text:
-            title_stripped_count += 1
+        title = clean_text(d.title)
+        body = clean_text(d.text)
         docs.append(
             Document(
                 doc_id=str(d.doc_id),
                 title=title,
-                text=cleaned_body,
+                text=body,
                 metadata={
                     "author": getattr(d, "author", "") or "",
                     "bib": getattr(d, "bib", "") or "",
@@ -62,7 +87,8 @@ def load_cranfield_raw(dataset_id: str = "cranfield") -> tuple[list[Document], l
         "ir_datasets_version": getattr(ir_datasets, "__version__", "unknown"),
         "dataset_id": dataset_id,
         "qrels_defs": {str(k): v for k, v in ds.qrels_defs().items()},
-        "title_prefix_stripped_from_text_count": title_stripped_count,
+        "content_policy": CONTENT_POLICY,
+        "text_field_policy": "body (.W)",
     }
     return docs, queries, qrels, source_info
 
@@ -73,7 +99,6 @@ def load_litsearch_raw(
     corpus_config: str = "corpus_clean",
     query_config: str = "query",
     split: str = "full",
-    full_paper_fallback_chars: int = 2500,
 ) -> tuple[list[Document], list[Query], list[Qrel], dict[str, Any]]:
     """Load LitSearch from Hugging Face at pinned revision and normalize."""
     corpus_ds = load_dataset(dataset_id, corpus_config, split=split, revision=revision)
@@ -81,38 +106,16 @@ def load_litsearch_raw(
 
     docs: list[Document] = []
     abstract_present_count = 0
-    fallback_full_paper_count = 0
-    still_empty_text_count = 0
-
-    for row in corpus_ds:
-        doc_id = str(row["corpusid"])
-        title = (row.get("title") or "").strip()
-        abstract = (row.get("abstract") or "").strip()
-        if abstract:
-            body = abstract
-            abstract_present_count += 1
-            used_fallback = False
-        else:
-            full_paper = (row.get("full_paper") or "").strip()
-            if full_paper:
-                body = _strip_leading_title(title, full_paper[:full_paper_fallback_chars])
-                fallback_full_paper_count += 1
-                used_fallback = True
-            else:
-                body = ""
-                still_empty_text_count += 1
-                used_fallback = False
-
-        docs.append(
-            Document(
-                doc_id=doc_id,
-                title=title,
-                text=body,
-                metadata={
-                    "used_full_paper_fallback": used_fallback,
-                },
-            )
-        )
+    for row in corpus_ds.select_columns(["corpusid", "title", "abstract"]):
+        title = clean_text(row.get("title"))
+        abstract = clean_text(row.get("abstract"))
+        abstract_present_count += bool(abstract)
+        docs.append(Document(
+            doc_id=str(row["corpusid"]),
+            title=title,
+            text=join_text_fields(title, abstract),
+            metadata={"abstract": abstract},
+        ))
 
     queries: list[Query] = []
     qrels: list[Qrel] = []
@@ -146,11 +149,9 @@ def load_litsearch_raw(
         "corpus_config": corpus_config,
         "query_config": query_config,
         "split": split,
-        "text_field_policy": (
-            f"title + abstract; if abstract empty, fallback to first {full_paper_fallback_chars} chars of full_paper"
-        ),
+        "content_policy": CONTENT_POLICY,
+        "text_field_policy": "title + abstract",
         "abstract_present_count": abstract_present_count,
-        "fallback_full_paper_count": fallback_full_paper_count,
-        "empty_text_count": still_empty_text_count,
+        "missing_abstract_count": len(docs) - abstract_present_count,
     }
     return docs, queries, qrels, source_info

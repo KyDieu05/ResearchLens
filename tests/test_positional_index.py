@@ -14,12 +14,12 @@ def _phrase_fixture_docs() -> list[Document]:
     return [
         # Positive exact adjacent match in text
         Document(doc_id="d_exact", title="Paper One", text="we study neural retrieval models today"),
-        # Positive match with stopword gap ("of")
+        # Positive match with a stopword ("of")
         Document(doc_id="d_stopgap", title="Paper Two", text="methods of neural retrieval and ranking"),
         # Reversed order: "retrieval neural" should NOT match "neural retrieval"
         Document(doc_id="d_reversed", title="Paper Three", text="retrieval neural models are studied"),
-        # Cross-field boundary: "neural" ends title, "retrieval" starts text -> MUST NOT match
-        Document(doc_id="d_crossfield", title="Study of neural", text="retrieval methods for science"),
+        # The joined LitSearch title and abstract share the T1 stream.
+        Document(doc_id="d_crossfield", title="Study of neural", text="Study of neural\nretrieval methods for science"),
         # Repeated term fixture: "deep deep learning"
         Document(doc_id="d_repeated", title="Paper Five", text="deep deep learning works"),
         # Same surviving offset across a non-stopword mismatch for exact_text_getter check
@@ -29,42 +29,47 @@ def _phrase_fixture_docs() -> list[Document]:
 
 def test_ii_and_pii_expose_identical_stats(tmp_path: Path) -> None:
     docs = _phrase_fixture_docs()
-    processed, selector, _ = prepare_corpus_terms("fix", "T1", docs)
-    ii = InvertedIndex.build(processed)
-    pii = PositionalIndex.build(processed)
+    processed, selector, _ = prepare_corpus_terms("T1", docs)
+    ii = InvertedIndex()
+    ii.build(processed)
+    pii = PositionalIndex()
+    pii.build(processed)
 
-    assert ii.corpus_size == pii.corpus_size
+    assert ii.document_count == pii.document_count
     assert ii.vocabulary_size == pii.vocabulary_size
-    assert math.isclose(ii.avg_doc_length, pii.avg_doc_length)
-    assert set(ii.terms()) == set(pii.terms())
+    assert math.isclose(ii.average_document_length, pii.average_document_length)
+    assert ii.inverted_index.keys() == pii.inverted_index.keys()
 
-    for term in ii.terms():
-        assert ii.df(term) == pii.df(term)
-        assert ii.postings(term) == pii.postings(term)
+    for term in ii.inverted_index:
+        assert ii.get_df(term) == pii.get_df(term)
+        assert [(p.doc_id, p.tf) for p in ii.get_postings(term)] == [
+            (p.doc_id, p.tf) for p in pii.get_postings(term)
+        ]
 
     for d in docs:
-        assert ii.doc_length(d.doc_id) == pii.doc_length(d.doc_id)
+        assert ii.document_lengths.get(d.doc_id) == pii.document_lengths.get(d.doc_id)
 
     # Save/load round trip for PII
     build_and_save_index(
-        "fix", "T1", "PII", processed, selector, "fp-pii", {"min_df": 1}, tmp_path
+        "fix", "T1", "PII", processed, selector, "fp-pii", tmp_path
     )
     loaded = load_index("fix", "T1", "PII", tmp_path, expected_fingerprint="fp-pii")
     assert isinstance(loaded.index, PositionalIndex)
-    assert loaded.index.positions("deep", "d_repeated") == [3, 4]
+    assert loaded.index.get_posting("deep", "d_repeated").positions == [0, 1]
 
 
 def test_phrase_queries_positive_negative_and_boundaries() -> None:
     docs = _phrase_fixture_docs()
-    doc_map = {d.doc_id: (d.title, d.text) for d in docs}
-    processed, selector, _ = prepare_corpus_terms("fix", "T1", docs)
-    pii = PositionalIndex.build(processed)
+    doc_map = {d.doc_id: d.text for d in docs}
+    processed, selector, _ = prepare_corpus_terms("T1", docs)
+    pii = PositionalIndex()
+    pii.build(processed)
     retriever = BooleanRetriever(pii, selector)
 
-    # Exact adjacent phrase: matches d_exact, d_stopgap, d_other_stop; excludes d_reversed and d_crossfield
+    # Exact adjacent phrase: matches the joined fields too and excludes reversed order
     res = retriever.search_phrase("neural retrieval")
     assert res.supported is True
-    assert res.doc_ids == ["d_exact", "d_other_stop", "d_stopgap"]
+    assert res.doc_ids == ["d_crossfield", "d_exact", "d_other_stop", "d_stopgap"]
 
     # Repeated term phrase
     res_rep = retriever.search_phrase("deep deep learning")
@@ -72,7 +77,7 @@ def test_phrase_queries_positive_negative_and_boundaries() -> None:
     assert res_rep.doc_ids == ["d_repeated"]
 
     # Phrase with stopword in middle ("methods of neural retrieval")
-    # Without exact_text_getter, relative offset matches both "of" and "for"
+    # The T1 stream omits both stopwords.
     res_gap_unverified = retriever.search_phrase("methods of neural retrieval")
     assert res_gap_unverified.supported is True
     assert res_gap_unverified.doc_ids == ["d_other_stop", "d_stopgap"]
@@ -107,10 +112,12 @@ def test_phrase_queries_t2_filtered_terms_and_accuracy_separation() -> None:
         Document("d3", "Title", "neural otherrare retrieval models"),
         Document("d4", "Other", "unrelated topic here"),
     ]
-    doc_map = {d.doc_id: (d.title, d.text) for d in docs}
-    proc, sel, _ = prepare_corpus_terms("t2fix", "T2", docs, min_df=2, max_df_ratio=0.95)
-    ii = InvertedIndex.build(proc)
-    pii = PositionalIndex.build(proc)
+    doc_map = {d.doc_id: d.text for d in docs}
+    proc, sel, _ = prepare_corpus_terms("T2", docs)
+    ii = InvertedIndex()
+    ii.build(proc, sel.vocabulary)
+    pii = PositionalIndex()
+    pii.build(proc, sel.vocabulary)
 
     cases = [
         PhraseTestCase(

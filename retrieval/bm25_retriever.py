@@ -7,18 +7,17 @@ from collections import Counter
 import numpy as np
 from scipy.sparse import csc_matrix
 
-from indexing.base import BaseIndex
+from indexing.inverted_index import InvertedIndex
 from preprocessing.term_selector import TermSelector
 from retrieval._ranking import RankedResult, build_tf_csc, select_top_k_results
-from retrieval.query_processor import QueryProcessor
 
 
 class BM25Retriever:
-    """BM25 retriever consuming any BaseIndex (II or PII)."""
+    """BM25 retriever consuming any InvertedIndex (II or PII)."""
 
     def __init__(
         self,
-        index: BaseIndex,
+        index: InvertedIndex,
         selector: TermSelector,
         k1: float = 1.2,
         b: float = 0.75,
@@ -31,12 +30,12 @@ class BM25Retriever:
 
         self.index = index
         self.selector = selector
-        self.qp = QueryProcessor(selector)
         self.k1 = k1
         self.b = b
         self.unique_query_terms = unique_query_terms
-        self.corpus_size = index.corpus_size
-        self.avgdl = index.avg_doc_length
+        self.corpus_size = index.document_count
+        self.doc_ids = sorted(index.document_lengths)
+        self.avgdl = index.average_document_length
         self._term_to_col: dict[str, int] = {}
         self._bm25_csc: csc_matrix | None = None
         self._build_bm25_matrix()
@@ -44,13 +43,13 @@ class BM25Retriever:
     def _build_bm25_matrix(self) -> None:
         if self.corpus_size == 0 or self.avgdl <= 0.0:
             return
-        tf_csc, self._term_to_col = build_tf_csc(self.index)
+        tf_csc, self._term_to_col = build_tf_csc(self.index, self.doc_ids)
         if tf_csc is None:
             return
 
         n = self.corpus_size
         k1 = self.k1
-        dl = self.index.doc_lengths_array().astype(np.float64)
+        dl = np.array([self.index.document_lengths[doc_id] for doc_id in self.doc_ids], dtype=np.float64)
         norm_dl = 1.0 - self.b + self.b * (dl / self.avgdl)
 
         indptr = tf_csc.indptr
@@ -90,7 +89,7 @@ class BM25Retriever:
         if self._bm25_csc is None or self.corpus_size == 0 or self.avgdl <= 0.0:
             return []
 
-        q_terms = self.qp.process_terms(query)
+        q_terms = self.selector.process_query(query)
         if not q_terms:
             return []
 
@@ -122,7 +121,7 @@ class BM25Retriever:
         )
         return select_top_k_results(
             scores=scores,
-            doc_ids=self.index.doc_ids,
+            doc_ids=self.doc_ids,
             top_k=top_k,
             sub_matrix=sub,
             q_terms=q_terms_kept,

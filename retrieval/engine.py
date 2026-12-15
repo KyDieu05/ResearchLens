@@ -145,7 +145,7 @@ class SearchEngine:
                         doc_id=item.doc_id,
                         score=item.score,
                         title=doc.title if doc else "",
-                        text=doc.text if doc else "",
+                        text=doc.metadata.get("abstract", doc.text) if doc else "",
                         term_contributions=item.term_contributions,
                     )
                 )
@@ -160,7 +160,7 @@ class SearchEngine:
                         doc_id=did,
                         score=1.0,
                         title=doc.title if doc else "",
-                        text=doc.text if doc else "",
+                        text=doc.metadata.get("abstract", doc.text) if doc else "",
                     )
                 )
         elif r_name == "phrase":
@@ -168,7 +168,7 @@ class SearchEngine:
             phrase_info = retriever.search_phrase(
                 query,
                 top_k=top_k,
-                exact_text_getter=lambda did: (all_docs[did].title, all_docs[did].text),
+                exact_text_getter=lambda did: all_docs[did].text,
             )
             latency_ms = (time.perf_counter() - t0) * 1000.0
             for rank_num, did in enumerate(phrase_info.doc_ids, start=1):
@@ -179,7 +179,7 @@ class SearchEngine:
                         doc_id=did,
                         score=1.0,
                         title=doc.title if doc else "",
-                        text=doc.text if doc else "",
+                        text=doc.metadata.get("abstract", doc.text) if doc else "",
                     )
                 )
         else:

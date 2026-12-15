@@ -237,13 +237,13 @@ def _render_error_analysis_md(
             rels = sorted(bin_rel.get(q.query_id, set()))
             if not rels:
                 continue
-            q_tr = t2_sel.explain_tokens("", q.text)["trace"]
+            q_tr = t2_sel.explain_tokens(q.text)["trace"]
             has_q_stop = any(t["removal_reason"] == "stopword" for t in q_tr)
             has_q_df = any(t["removal_reason"] and t["removal_reason"].startswith("df") for t in q_tr)
             if has_q_stop and has_q_df:
                 for did in rels:
                     d_obj = docs_by_id[did]
-                    d_tr = t2_sel.explain_tokens(d_obj.title, d_obj.text)["trace"]
+                    d_tr = t2_sel.explain_tokens(d_obj.text)["trace"]
                     if any(t["removal_reason"] and t["removal_reason"].startswith("df") for t in d_tr):
                         sample_q = q
                         sample_d = d_obj
@@ -378,16 +378,19 @@ def _render_error_analysis_md(
                     )
             lines.append("")
 
-    # 4. Real LitSearch Phrase Query Example (II vs PII)
-    if "litsearch_real_example" in phrase_eval:
-        lex = phrase_eval["litsearch_real_example"]
+    lines.extend(["## 4. Phrase queries on real documents", ""])
+    for dataset in ("cranfield", "litsearch"):
+        key = f"{dataset}_real_example"
+        if key not in phrase_eval:
+            continue
+        lex = phrase_eval[key]
         lines.extend(
             [
-                "## 4. Real LitSearch Abstract Phrase Query Example (II vs PII)",
+                f"### {dataset.capitalize()}",
                 "",
                 f"- **Paper ID**: `{lex['doc_id']}`",
                 f"- **Title**: {lex['title']}",
-                f"- **Abstract Snippet**: {lex['abstract_snippet']}...",
+                f"- **Snippet** — {lex['snippet']}...",
                 f"- **Phrase Tested**: `{lex['phrase']}` (stemmed terms: `{lex['stemmed_terms']}`)",
                 f"- **Positions in Paper `{lex['doc_id']}`**: `{lex['positions_in_target_doc']}`",
                 f"- **Inverted Index (II)**: `supported={lex['ii_supported']}` — {lex['ii_reason']}",
@@ -403,7 +406,7 @@ def _render_error_analysis_md(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate charts, best-config selection, and error analysis.")
-    parser.add_argument("--run-id", default="main_run")
+    parser.add_argument("--run-id", default="aligned_pipeline")
     args = parser.parse_args()
 
     artifacts_dir = REPO_ROOT / "artifacts" / args.run_id

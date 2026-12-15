@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from scipy.sparse import csc_matrix
 
-from indexing.base import BaseIndex
+from indexing.inverted_index import InvertedIndex
 
 
 @dataclass(slots=True)
@@ -19,38 +19,29 @@ class RankedResult:
     term_contributions: dict[str, float] = field(default_factory=dict)
 
 
-def build_tf_csc(index: BaseIndex) -> tuple[csc_matrix | None, dict[str, int]]:
-    """Build a raw-TF (corpus_size x vocab_size) SciPy CSC matrix from BaseIndex."""
-    n = index.corpus_size
-    terms = index.terms()
-    v = len(terms)
-    if n == 0 or v == 0:
+def build_tf_csc(
+    index: InvertedIndex, doc_ids: list[str]
+) -> tuple[csc_matrix | None, dict[str, int]]:
+    """Convert sorted posting lists to raw-TF columns for either ranker."""
+    terms = sorted(index.inverted_index)
+    if not doc_ids or not terms:
         return None, {}
 
-    term_to_col: dict[str, int] = {}
-    indptr = np.zeros(v + 1, dtype=np.int64)
-    indices_parts: list[np.ndarray] = []
-    data_parts: list[np.ndarray] = []
-
-    nnz = 0
-    for col, term in enumerate(terms):
-        term_to_col[term] = col
-        arr = index.postings_arrays(term)
-        if arr is None or len(arr[0]) == 0:
-            indptr[col + 1] = nnz
-            continue
-        d_arr, tf_arr = arr
-        indices_parts.append(d_arr)
-        data_parts.append(tf_arr)
-        nnz += len(d_arr)
-        indptr[col + 1] = nnz
-
-    if nnz == 0:
-        return None, term_to_col
-
-    indices = np.concatenate(indices_parts).astype(np.int32, copy=False)
-    data = np.concatenate(data_parts).astype(np.float64, copy=False)
-    return csc_matrix((data, indices, indptr), shape=(n, v), dtype=np.float64), term_to_col
+    row_by_doc = {doc_id: row for row, doc_id in enumerate(doc_ids)}
+    lists = [index.get_postings(term) for term in terms]
+    sizes = [len(postings) for postings in lists]
+    posting_count = sum(sizes)
+    rows = np.fromiter(
+        (row_by_doc[posting.doc_id] for postings in lists for posting in postings),
+        dtype=np.int32, count=posting_count,
+    )
+    tf = np.fromiter(
+        (posting.tf for postings in lists for posting in postings),
+        dtype=np.float64, count=posting_count,
+    )
+    offsets = np.cumsum([0, *sizes])
+    matrix = csc_matrix((tf, rows, offsets), shape=(len(doc_ids), len(terms)))
+    return matrix, {term: col for col, term in enumerate(terms)}
 
 
 def select_top_k_results(
