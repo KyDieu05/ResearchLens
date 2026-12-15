@@ -15,31 +15,22 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from ingestion.schema import read_queries_jsonl
+from preprocessing.term_selector import T2_MAX_DF_RATIO, T2_MIN_DF
 from retrieval.engine import SearchEngine
 
 
 def load_best_defaults() -> dict[str, dict[str, str]]:
-    """Load best configuration per dataset from main_run if available."""
+    """Load best configuration per dataset from the aligned run if available."""
     fallback = {
         "cranfield": {"term_strategy": "T1", "index_type": "II", "ranker": "bm25"},
         "litsearch": {"term_strategy": "T1", "index_type": "II", "ranker": "bm25"},
     }
-    for run_name in ("issue1_run", "main_run"):
-        best_path = REPO_ROOT / "artifacts" / run_name / "best_configs.json"
-        if best_path.exists():
-            break
-    else:
-        return fallback
-    try:
-        data = json.loads(best_path.read_text(encoding="utf-8"))
-        for ds, row in data.items():
-            fallback[ds] = {
-                "term_strategy": str(row.get("term_strategy", "T1")),
-                "index_type": str(row.get("index_type", "II")),
-                "ranker": str(row.get("ranker", "bm25")),
-            }
-    except Exception:
-        pass
+    best_path = REPO_ROOT / "artifacts" / "aligned_pipeline" / "best_configs.json"
+    if best_path.is_file():
+        persisted = json.loads(best_path.read_text(encoding="utf-8"))
+        for dataset, defaults in fallback.items():
+            row = persisted.get(dataset, {})
+            defaults.update({key: str(row.get(key, value)) for key, value in defaults.items()})
     return fallback
 
 
@@ -89,14 +80,15 @@ def main() -> None:
             strat_options,
             index=strat_options.index(ds_def["term_strategy"]) if ds_def["term_strategy"] in strat_options else 0,
             key="strat_select",
-            help="T1: Stopword removal + Porter stemming. T2: T1 + DF filtering (min_df=2, max_df_ratio=0.95).",
+            help=(f"T1 uses stopword removal and Porter stemming. T2 keeps terms with "
+                  f"DF ≥ {T2_MIN_DF} and DF ratio ≤ {T2_MAX_DF_RATIO}."),
         )
         index_type = st.selectbox(
             "Index Structure",
             idx_options,
             index=idx_options.index(ds_def["index_type"]) if ds_def["index_type"] in idx_options else 0,
             key="idx_select",
-            help="II: Inverted Index (doc_id, tf). PII: Positional Inverted Index (+ pre-filter offsets).",
+            help="II: Inverted Index (doc_id, tf). PII: Positional Inverted Index (+ positions in the T1 token stream).",
         )
         ranker = st.selectbox(
             "Retrieval / Ranking Mode",

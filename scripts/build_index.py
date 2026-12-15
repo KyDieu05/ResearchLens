@@ -17,6 +17,8 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from indexing.index_manager import build_and_save_index, get_rss_mb, prepare_corpus_terms
+from ingestion.data_validator import sha256_file
+from ingestion.dataset_loader import CONTENT_POLICY
 from ingestion.schema import read_documents_jsonl
 
 
@@ -33,7 +35,6 @@ def build_indexes_for_dataset(
     """Build T1/T2 x II/PII indexes for a dataset and return vocab & index metric rows."""
     processed_dir = REPO_ROOT / settings["paths"]["processed_dir"]
     indexes_dir = REPO_ROOT / settings["paths"]["indexes_dir"]
-    schema_version = settings["indexing"]["schema_version"]
 
     docs_path = processed_dir / dataset / "documents.jsonl"
     manifest_path = processed_dir / dataset / "manifest.json"
@@ -43,43 +44,27 @@ def build_indexes_for_dataset(
         )
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest["source"].get("content_policy") != CONTENT_POLICY:
+        raise ValueError(f"Stale normalized {dataset} data. Run scripts/download_datasets.py.")
     corpus_fp = manifest["checksums_sha256"]["documents"]
+    if sha256_file(docs_path) != corpus_fp:
+        raise ValueError(f"Corpus fingerprint mismatch for {dataset}. Rebuild the normalized data.")
     documents = read_documents_jsonl(docs_path)
 
-    prep_cfg = settings["preprocessing"]
-    strat_list = strategies or list(prep_cfg["term_strategies"].keys())
+    strat_list = strategies or ["T1", "T2"]
     idx_list = index_types or list(settings["indexing"]["index_types"])
 
     vocab_rows: list[dict[str, Any]] = []
     index_rows: list[dict[str, Any]] = []
 
     for strat in strat_list:
-        s_cfg = prep_cfg["term_strategies"][strat]
-        rss_before_prep = get_rss_mb()
-        processed_docs, selector, stats = prepare_corpus_terms(
-            dataset=dataset,
-            term_strategy=strat,
-            documents=documents,
-            min_df=int(s_cfg["min_df"]),
-            max_df_ratio=float(s_cfg["max_df_ratio"]),
-            stopword_source=prep_cfg["stopword_source"],
-            indexes_dir=indexes_dir,
-        )
+        processed_docs, selector, stats = prepare_corpus_terms(strat, documents)
         rss_after_prep = get_rss_mb()
 
         vocab_row = stats.to_dict()
         vocab_row["dataset"] = dataset
         vocab_row["rss_after_prep_mb"] = round(rss_after_prep, 2)
         vocab_rows.append(vocab_row)
-
-        index_cfg = {
-            "term_strategy": strat,
-            "min_df": int(s_cfg["min_df"]),
-            "max_df_ratio": float(s_cfg["max_df_ratio"]),
-            "stopword_source": prep_cfg["stopword_source"],
-            "tokenizer_pattern": prep_cfg["tokenizer_pattern"],
-            "field_boundary_gap": int(prep_cfg["field_boundary_gap"]),
-        }
 
         for idx_type in idx_list:
             rss_before_idx = get_rss_mb()
@@ -90,21 +75,20 @@ def build_indexes_for_dataset(
                 processed_docs=processed_docs,
                 selector=selector,
                 corpus_fingerprint=corpus_fp,
-                config=index_cfg,
                 indexes_dir=indexes_dir,
-                schema_version=schema_version,
             )
+            total_postings = sum(map(len, bundle.index.inverted_index.values()))
             rss_after_idx = get_rss_mb()
             index_rows.append(
                 {
                     "dataset": dataset,
                     "term_strategy": strat,
                     "index_type": idx_type,
-                    "corpus_size": bundle.metadata.corpus_size,
-                    "vocabulary_size": bundle.metadata.vocabulary_size,
-                    "total_postings": bundle.metadata.total_postings,
-                    "avg_doc_length": round(bundle.metadata.avg_doc_length, 4),
-                    "build_time_sec": round(bundle.metadata.build_time_sec, 6),
+                    "corpus_size": bundle.index.document_count,
+                    "vocabulary_size": bundle.index.vocabulary_size,
+                    "total_postings": total_postings,
+                    "avg_doc_length": round(bundle.index.average_document_length, 4),
+                    "build_time_sec": round(bundle.build_time_sec, 6),
                     "serialized_bytes": bundle.serialized_bytes,
                     "serialized_mb": round(bundle.serialized_bytes / (1024.0 * 1024.0), 4),
                     "rss_before_mb": round(rss_before_idx, 2),
@@ -114,11 +98,14 @@ def build_indexes_for_dataset(
             )
             print(
                 f"[build_index] {dataset}/{strat}/{idx_type}: "
-                f"vocab={bundle.metadata.vocabulary_size}, "
-                f"build={bundle.metadata.build_time_sec:.3f}s, "
+                f"vocab={bundle.index.vocabulary_size}, "
+                f"build={bundle.build_time_sec:.3f}s, "
                 f"size={bundle.serialized_bytes / (1024*1024):.2f} MB, "
                 f"RSS={rss_after_idx:.1f} MB"
             )
+
+            del bundle
+        del processed_docs
 
     return vocab_rows, index_rows
 

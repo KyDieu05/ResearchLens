@@ -22,9 +22,9 @@ def test_streamlit_app_smoke(tmp_path: Path, monkeypatch) -> None:
     write_queries_jsonl(queries, eval_dir / "cranfield" / "queries.jsonl")
 
     for strat in ["T1", "T2"]:
-        proc, sel, _ = prepare_corpus_terms("cranfield", strat, docs, indexes_dir=idx_dir)
+        proc, sel, _ = prepare_corpus_terms(strat, docs)
         for itype in ["II", "PII"]:
-            build_and_save_index("cranfield", strat, itype, proc, sel, "fp", {}, idx_dir)
+            build_and_save_index("cranfield", strat, itype, proc, sel, "fp", idx_dir)
 
     monkeypatch.setenv("RESEARCHLENS_ROOT", str(tmp_path))
 

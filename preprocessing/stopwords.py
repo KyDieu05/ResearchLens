@@ -1,17 +1,10 @@
-"""Frozen English stopword list provider."""
+"""The English stopword collection used for documents and queries."""
 
-from __future__ import annotations
+from functools import cache
 
-import nltk
+from nltk.corpus import stopwords
 
 
-def load_stopwords(source: str = "nltk_english") -> frozenset[str]:
-    """Load frozen English stopwords from NLTK, downloading if missing."""
-    if source != "nltk_english":
-        raise ValueError(f"Unsupported stopword source: {source}")
-    try:
-        words = nltk.corpus.stopwords.words("english")
-    except LookupError:
-        nltk.download("stopwords", quiet=True)
-        words = nltk.corpus.stopwords.words("english")
-    return frozenset(w.lower() for w in words)
+@cache
+def load_stopwords() -> frozenset[str]:
+    return frozenset(word.casefold() for word in stopwords.words("english"))

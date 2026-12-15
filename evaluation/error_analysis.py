@@ -56,7 +56,7 @@ def inspect_query_case(
     bundle = engine.get_bundle(dataset, term_strategy, index_type)
     docs_map = engine.get_documents(dataset)
     selector = bundle.selector
-    q_trace = selector.explain_tokens("", query.text)
+    q_trace = selector.explain_tokens(query.text)
 
     top_hits = []
     for h in resp.hits[:top_k]:
@@ -67,7 +67,7 @@ def inspect_query_case(
                 "score": round(h.score, 6),
                 "is_relevant": h.doc_id in relevant_doc_ids,
                 "grade": graded_map.get(h.doc_id, 0),
-                "doc_length": bundle.index.doc_length(h.doc_id),
+                "doc_length": bundle.index.document_lengths.get(h.doc_id),
                 "title": h.title[:140],
                 "term_contributions": {
                     k: round(v, 4)
@@ -81,7 +81,7 @@ def inspect_query_case(
     for rel_id in sorted(relevant_doc_ids):
         doc: Document | None = docs_map.get(rel_id)
         rank_info = rank_by_doc.get(rel_id)
-        doc_terms = set(selector.process_query((doc.title + " " + doc.text) if doc else ""))
+        doc_terms = set(selector.process_query(doc.text if doc else ""))
         overlap = sorted(set(resp.processed_terms) & doc_terms)
         relevant_details.append(
             {
@@ -89,14 +89,14 @@ def inspect_query_case(
                 "grade": graded_map.get(rel_id, 1),
                 "retrieved_rank": rank_info[0] if rank_info else None,
                 "score": round(rank_info[1], 6) if rank_info else 0.0,
-                "doc_length": bundle.index.doc_length(rel_id),
+                "doc_length": bundle.index.document_lengths.get(rel_id),
                 "title": doc.title[:140] if doc else "",
                 "matched_query_terms": overlap,
                 "missed_query_terms": sorted(set(resp.processed_terms) - doc_terms),
             }
         )
 
-    term_dfs = {t: bundle.index.df(t) for t in resp.processed_terms}
+    term_dfs = {t: bundle.index.get_df(t) for t in resp.processed_terms}
     return {
         "query_id": query.query_id,
         "query_text": query.text,
@@ -115,10 +115,10 @@ def compare_t1_t2_example(
     t2_selector: TermSelector,
 ) -> dict[str, Any]:
     """Generate before/after T1 and T2 token trace with DF and removal reason on real doc + query."""
-    doc_t1 = t1_selector.explain_tokens(doc.title, doc.text)
-    doc_t2 = t2_selector.explain_tokens(doc.title, doc.text)
-    q_t1 = t1_selector.explain_tokens("", query.text)
-    q_t2 = t2_selector.explain_tokens("", query.text)
+    doc_t1 = t1_selector.explain_tokens(doc.text)
+    doc_t2 = t2_selector.explain_tokens(doc.text)
+    q_t1 = t1_selector.explain_tokens(query.text)
+    q_t2 = t2_selector.explain_tokens(query.text)
     doc_removed_stops = [tr for tr in doc_t2["trace"] if tr["removal_reason"] == "stopword"]
     doc_removed_df = [
         tr for tr in doc_t2["trace"] if tr["removal_reason"] and tr["removal_reason"] != "stopword"

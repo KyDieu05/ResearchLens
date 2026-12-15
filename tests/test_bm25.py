@@ -20,8 +20,10 @@ def test_bm25_hand_calculated_and_length_normalization() -> None:
     ]
     selector = TermSelector(strategy="T1")
     processed, _ = selector.fit_transform(docs)
-    ii = InvertedIndex.build(processed)
-    pii = PositionalIndex.build(processed)
+    ii = InvertedIndex()
+    ii.build(processed)
+    pii = PositionalIndex()
+    pii.build(processed)
 
     k1, b = 1.2, 0.75
     r_ii = BM25Retriever(ii, selector, k1=k1, b=b, unique_query_terms=True)
@@ -62,7 +64,8 @@ def test_bm25_edge_cases_and_unique_query_term_policy() -> None:
     ]
     selector = TermSelector(strategy="T1")
     processed, _ = selector.fit_transform(docs)
-    ii = InvertedIndex.build(processed)
+    ii = InvertedIndex()
+    ii.build(processed)
 
     r_unique = BM25Retriever(ii, selector, unique_query_terms=True)
     res_single = r_unique.search("omega")
@@ -74,5 +77,6 @@ def test_bm25_edge_cases_and_unique_query_term_policy() -> None:
 
     # Empty corpus / zero avgdl safety
     empty_proc, empty_sel = TermSelector("T1").fit_transform([Document("e1", "", "")])
-    empty_idx = InvertedIndex.build(empty_proc)
+    empty_idx = InvertedIndex()
+    empty_idx.build(empty_proc)
     assert BM25Retriever(empty_idx, TermSelector("T1")).search("test") == []

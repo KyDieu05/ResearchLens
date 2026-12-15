@@ -8,24 +8,22 @@ import numpy as np
 from scipy.sparse import csc_matrix, csr_matrix
 from sklearn.feature_extraction.text import TfidfTransformer
 
-from indexing.base import BaseIndex
+from indexing.inverted_index import InvertedIndex
 from preprocessing.term_selector import TermSelector
 from retrieval._ranking import RankedResult, build_tf_csc, select_top_k_results
-from retrieval.query_processor import QueryProcessor
 
 
 class TfidfRetriever:
-    """TF-IDF + Cosine Similarity retriever consuming any BaseIndex (II or PII)."""
+    """TF-IDF + Cosine Similarity retriever consuming any InvertedIndex (II or PII)."""
 
-    def __init__(self, index: BaseIndex, selector: TermSelector) -> None:
-        self.index = index
+    def __init__(self, index: InvertedIndex, selector: TermSelector) -> None:
         self.selector = selector
-        self.qp = QueryProcessor(selector)
-        self.corpus_size = index.corpus_size
+        self.corpus_size = index.document_count
+        self.doc_ids = sorted(index.document_lengths)
         self._transformer = TfidfTransformer(
             norm="l2", use_idf=True, smooth_idf=True, sublinear_tf=False
         )
-        tf_csc, self._term_to_col = build_tf_csc(index)
+        tf_csc, self._term_to_col = build_tf_csc(index, self.doc_ids)
         if tf_csc is not None:
             self._normed_csc: csc_matrix | None = self._transformer.fit_transform(tf_csc).tocsc()
         else:
@@ -40,7 +38,7 @@ class TfidfRetriever:
         """Rank documents by cosine similarity of TF-IDF vectors."""
         if self._normed_csc is None or self.corpus_size == 0:
             return []
-        q_terms = self.qp.process_terms(query)
+        q_terms = self.selector.process_query(query)
         if not q_terms:
             return []
 
@@ -74,7 +72,7 @@ class TfidfRetriever:
         scores = np.asarray(sub @ q_unit, dtype=np.float64).ravel()
         return select_top_k_results(
             scores=scores,
-            doc_ids=self.index.doc_ids,
+            doc_ids=self.doc_ids,
             top_k=top_k,
             sub_matrix=sub,
             q_terms=q_terms_kept,

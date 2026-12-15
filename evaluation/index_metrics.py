@@ -103,7 +103,7 @@ class PhraseTestCase:
 def evaluate_phrase_queries(
     retriever: BooleanRetriever,
     cases: Sequence[PhraseTestCase],
-    exact_text_getter: Callable[[str], tuple[str, str]] | None = None,
+    exact_text_getter: Callable[[str], str] | None = None,
 ) -> dict[str, Any]:
     """Evaluate phrase query support expectations and accuracy separately.
 

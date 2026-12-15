@@ -1,45 +1,89 @@
-"""Standard Inverted Index backed by compact NumPy uint32 arrays."""
+"""Build a term-to-document index over T1 token streams."""
 
-from __future__ import annotations
+from bisect import bisect_left
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Mapping
+from math import log
 
-from collections import Counter
-from typing import Sequence
-
-import numpy as np
-
-from indexing.base import BaseIndex
-from preprocessing.term_selector import ProcessedDocument
+from indexing.postings import Posting
 
 
-class InvertedIndex(BaseIndex):
-    """NumPy-backed Inverted Index storing (doc_idxs, tfs) postings per term."""
+class InvertedIndex:
+    """Store sorted posting lists and document lengths, including empty documents."""
 
     index_type = "II"
 
-    @classmethod
-    def build(cls, documents: Sequence[ProcessedDocument]) -> InvertedIndex:
-        """Construct an InvertedIndex from preprocessed documents."""
-        doc_ids: list[str] = []
-        lengths_list: list[int] = []
-        temp_docs: dict[str, list[int]] = {}
-        temp_tfs: dict[str, list[int]] = {}
+    def __init__(self) -> None:
+        self.inverted_index: dict[str, list[Posting]] = {}
+        self.term_frequencies: dict[str, int] = {}
+        self.document_lengths: dict[str, int] = {}
+        self.metadata: dict[str, object] = {}
 
-        for doc_idx, doc in enumerate(documents):
-            doc_ids.append(doc.doc_id)
-            lengths_list.append(doc.doc_length)
-            for term, tf in Counter(doc.terms).items():
-                temp_docs.setdefault(term, []).append(doc_idx)
-                temp_tfs.setdefault(term, []).append(tf)
+    @property
+    def document_count(self) -> int:
+        return len(self.document_lengths)
 
-        postings_map = {
-            term: (
-                np.asarray(d_list, dtype=np.uint32),
-                np.asarray(temp_tfs[term], dtype=np.uint32),
+    @property
+    def vocabulary_size(self) -> int:
+        return len(self.inverted_index)
+
+    @property
+    def total_terms(self) -> int:
+        return sum(self.document_lengths.values())
+
+    @property
+    def average_document_length(self) -> float:
+        return self.total_terms / self.document_count if self.document_count else 0.0
+
+    def build(
+        self,
+        document_tokens: Mapping[str, Iterable[str]],
+        vocabulary: set[str] | None = None,
+    ) -> None:
+        """Build from T1 tokens, recording positions before vocabulary filtering."""
+        if any(not isinstance(doc_id, str) for doc_id in document_tokens):
+            raise TypeError("document IDs must be strings")
+        index: dict[str, list[Posting]] = defaultdict(list)
+        document_lengths: dict[str, int] = {}
+        term_frequencies: Counter[str] = Counter()
+        for doc_id in sorted(document_tokens):
+            selected = (
+                (position, term) for position, term in enumerate(document_tokens[doc_id])
+                if vocabulary is None or term in vocabulary
             )
-            for term, d_list in temp_docs.items()
-        }
-        return cls(
-            doc_ids=doc_ids,
-            doc_lengths=np.asarray(lengths_list, dtype=np.uint32),
-            postings_map=postings_map,
-        )
+            length = 0
+            for term, posting in self._document_postings(doc_id, selected):
+                index[term].append(posting)
+                term_frequencies[term] += posting.tf
+                length += posting.tf
+            document_lengths[doc_id] = length
+        self.inverted_index = dict(index)
+        self.term_frequencies = dict(term_frequencies)
+        self.document_lengths = document_lengths
+        self.metadata = {}
+
+    def _document_postings(
+        self, doc_id: str, tokens: Iterable[tuple[int, str]]
+    ) -> Iterable[tuple[str, Posting]]:
+        counts = Counter(term for _, term in tokens)
+        return ((term, Posting(doc_id, tf)) for term, tf in counts.items())
+
+    def get_postings(self, term: str) -> list[Posting]:
+        return self.inverted_index.get(term, [])
+
+    def get_posting(self, term: str, doc_id: str) -> Posting | None:
+        postings = self.get_postings(term)
+        position = bisect_left(postings, doc_id, key=lambda posting: posting.doc_id)
+        if position < len(postings) and postings[position].doc_id == doc_id:
+            return postings[position]
+        return None
+
+    def get_tf(self, term: str, doc_id: str) -> int:
+        posting = self.get_posting(term, doc_id)
+        return posting.tf if posting else 0
+
+    def get_df(self, term: str) -> int:
+        return len(self.get_postings(term))
+
+    def get_idf(self, term: str) -> float:
+        return log((self.document_count + 1) / (self.get_df(term) + 1)) + 1

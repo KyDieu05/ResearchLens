@@ -1,12 +1,10 @@
-"""Query preprocessing and Boolean/phrase query parsing."""
+"""Parse Boolean queries with AND/OR precedence and parentheses."""
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
 from typing import Literal
-
-from preprocessing.term_selector import TermSelector
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,18 +94,3 @@ def parse_boolean_query(query: str, default_operator: str = "AND") -> BooleanAST
     if pos != len(expanded):
         raise ValueError(f"Unexpected trailing token {expanded[pos]!r} in query: {query!r}")
     return ast
-
-
-class QueryProcessor:
-    """Applies corpus-consistent preprocessing to keyword, Boolean, and phrase queries."""
-
-    def __init__(self, selector: TermSelector) -> None:
-        self.selector = selector
-
-    def process_terms(self, query: str) -> list[str]:
-        """Return preprocessed query terms in query order (preserving duplicates)."""
-        return self.selector.process_query(query)
-
-    def process_phrase(self, phrase: str) -> tuple[list[str], list[int], list[str]]:
-        """Return (surviving_terms, original_offsets_in_phrase, raw_normalized_tokens)."""
-        return self.selector.process_query_with_positions(phrase)

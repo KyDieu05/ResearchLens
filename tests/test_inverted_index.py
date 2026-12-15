@@ -22,7 +22,7 @@ def _sample_docs() -> list[Document]:
 
 def test_inverted_index_stats_and_roundtrip(tmp_path: Path) -> None:
     docs = _sample_docs()
-    processed, selector, _ = prepare_corpus_terms("toy", "T1", docs)
+    processed, selector, _ = prepare_corpus_terms("T1", docs)
     bundle = build_and_save_index(
         dataset="toy",
         term_strategy="T1",
@@ -30,21 +30,20 @@ def test_inverted_index_stats_and_roundtrip(tmp_path: Path) -> None:
         processed_docs=processed,
         selector=selector,
         corpus_fingerprint="fp-123",
-        config={"min_df": 1},
         indexes_dir=tmp_path,
     )
     idx = bundle.index
     assert isinstance(idx, InvertedIndex)
-    assert idx.corpus_size == 4
-    assert idx.df("wing") == 2
-    assert idx.df("slipstream") == 2
-    assert idx.df("nonexistent") == 0
-    assert idx.doc_length("d1") == 6
-    assert idx.doc_length("d2") == 5
-    assert idx.doc_length("d3") == 6
-    assert idx.doc_length("d4") == 2  # "empti", "stopword" from title
-    assert math.isclose(idx.avg_doc_length, (6 + 5 + 6 + 2) / 4)
-    assert dict(idx.postings("wing")) == {"d1": 2, "d3": 1}
+    assert idx.document_count == 4
+    assert idx.get_df("wing") == 2
+    assert idx.get_df("slipstream") == 2
+    assert idx.get_df("nonexistent") == 0
+    assert idx.document_lengths.get("d1") == 4
+    assert idx.document_lengths.get("d2") == 3
+    assert idx.document_lengths.get("d3") == 4
+    assert idx.document_lengths.get("d4") == 0
+    assert math.isclose(idx.average_document_length, (4 + 3 + 4) / 4)
+    assert {p.doc_id: p.tf for p in idx.get_postings("wing")} == {"d1": 1, "d3": 1}
 
     loaded = load_index(
         dataset="toy",
@@ -52,10 +51,9 @@ def test_inverted_index_stats_and_roundtrip(tmp_path: Path) -> None:
         index_type="II",
         indexes_dir=tmp_path,
         expected_fingerprint="fp-123",
-        expected_config={"min_df": 1},
     )
     assert loaded.index.vocabulary_size == idx.vocabulary_size
-    assert loaded.index.postings("wing") == idx.postings("wing")
+    assert loaded.index.get_postings("wing") == idx.get_postings("wing")
 
     with pytest.raises(ValueError, match="fingerprint mismatch"):
         load_index("toy", "T1", "II", tmp_path, expected_fingerprint="wrong")
@@ -63,19 +61,35 @@ def test_inverted_index_stats_and_roundtrip(tmp_path: Path) -> None:
 
 def test_boolean_and_or_precedence() -> None:
     docs = _sample_docs()
-    processed, selector, _ = prepare_corpus_terms("toy", "T1", docs)
-    idx = InvertedIndex.build(processed)
+    processed, selector, _ = prepare_corpus_terms("T1", docs)
+    idx = InvertedIndex()
+    idx.build(processed)
     retriever = BooleanRetriever(idx, selector)
 
     assert retriever.search_boolean("wing AND slipstream") == ["d1"]
-    assert retriever.search_boolean("wing OR heat") == ["d1", "d2", "d3"]
+    assert retriever.search_boolean("wing OR boundary") == ["d1", "d2", "d3"]
     # AND binds tighter than OR: d2 matches "heat", d1 matches "wing AND slipstream"
-    assert retriever.search_boolean("heat OR wing AND slipstream") == ["d1", "d2"]
+    assert retriever.search_boolean("boundary OR wing AND slipstream") == ["d1", "d2"]
     # Parentheses override precedence
-    assert retriever.search_boolean("(heat OR wing) AND slipstream") == ["d1", "d2"]
+    assert retriever.search_boolean("(boundary OR wing) AND slipstream") == ["d1", "d2"]
     assert retriever.search_boolean("") == []
     assert retriever.search_boolean("unknownterm") == []
     # Phrase query on II must explicitly report unsupported
-    phrase_res = retriever.search_phrase("aerodynamics wing")
+    phrase_res = retriever.search_phrase("lift drag")
     assert phrase_res.supported is False
     assert phrase_res.doc_ids == []
+
+
+def test_load_rejects_redistributed_document_lengths(tmp_path: Path) -> None:
+    import json
+
+    tokens, selector, _ = prepare_corpus_terms("T1", _sample_docs())
+    build_and_save_index("toy", "T1", "II", tokens, selector, "fp", tmp_path)
+    path = tmp_path / "toy" / "T1" / "II" / "document_stats.json"
+    stats = json.loads(path.read_text())
+    stats[0]["doc_length"] -= 1
+    stats[1]["doc_length"] += 1
+    path.write_text(json.dumps(stats))
+
+    with pytest.raises(ValueError, match="do not match document lengths"):
+        load_index("toy", "T1", "II", tmp_path)

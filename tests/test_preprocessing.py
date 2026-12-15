@@ -1,79 +1,55 @@
-"""Unit tests for tokenization, stemming, T1/T2 filtering, and position preservation."""
+"""Tests for NLTK preprocessing and inclusive DF filtering."""
 
 from ingestion.schema import Document
-from preprocessing.stemmer import PorterStemmer
+from preprocessing.stemmer import stem
 from preprocessing.term_selector import TermSelector
-from preprocessing.tokenizer import Tokenizer
+from preprocessing.tokenizer import tokenize
 
 
-def test_tokenizer_lowercase_and_field_boundary_gap() -> None:
-    tok = Tokenizer(field_boundary_gap=1)
-    spans = tok.tokenize_fields("Deep Learning", "Networks work well.")
-    assert [(s.token, s.position, s.field) for s in spans] == [
-        ("deep", 0, "title"),
-        ("learning", 1, "title"),
-        ("networks", 3, "text"),
-        ("work", 4, "text"),
-        ("well", 5, "text"),
-    ]
+def test_tokenizer_keeps_alphabetic_runs() -> None:
+    assert tokenize("Quick, Brown-fox 42! Élan_5") == ["quick", "brown", "fox", "élan"]
 
 
 def test_porter_stemmer_basic() -> None:
-    stemmer = PorterStemmer()
-    assert stemmer.stem("aerodynamics") == "aerodynam"
-    assert stemmer.stem("computing") == "comput"
+    assert stem("aerodynamics") == "aerodynam"
+    assert stem("computing") == "comput"
 
 
-def test_t1_preserves_pre_filter_positions() -> None:
-    docs = [
-        Document(doc_id="1", title="The Wing", text="in a slipstream"),
-    ]
-    selector = TermSelector(strategy="T1")
-    processed, stats = selector.fit_transform(docs)
-    assert len(processed) == 1
-    # "the" (pos 0) removed, "wing" -> pos 1; gap at pos 2; "in" (3), "a" (4) removed; "slipstream" -> pos 5
-    assert processed[0].terms == ["wing", "slipstream"]
-    assert processed[0].positions == [1, 5]
-    assert processed[0].doc_length == 2
+def test_t1_document_and_query_use_the_same_positions() -> None:
+    doc = Document(doc_id="1", title="Display Title", text="The Wing in a slipstream")
+    selector = TermSelector("T1")
+    tokens, stats = selector.fit_transform([doc])
+    terms, positions, raw = selector.process_query_with_positions(doc.text)
+    assert tokens["1"] == terms == ["wing", "slipstream"]
+    assert positions == [0, 1]
+    assert raw == ["the", "wing", "in", "a", "slipstream"]
     assert stats.selected_vocab_size == 2
 
 
 def test_t2_df_filtering_inclusive_bounds_and_query_oov() -> None:
-    # 5 docs:
-    # "common" in 5/5 (df=5 > floor(0.95*5)=4 -> filtered)
-    # "rare" in 1/5 (df=1 < min_df=2 -> filtered)
-    # "mid" in 3/5 (2 <= df=3 <= 4 -> kept)
-    # "edge2" in 2/5 (df=2 >= min_df=2 -> kept)
-    # "edge4" in 4/5 (df=4 <= 4 -> kept)
-    docs = [
-        Document(doc_id="1", title="", text="common mid edge2 edge4 rare"),
-        Document(doc_id="2", title="", text="common mid edge2 edge4"),
-        Document(doc_id="3", title="", text="common mid edge4"),
-        Document(doc_id="4", title="", text="common edge4"),
-        Document(doc_id="5", title="", text="common"),
-    ]
-    selector = TermSelector(strategy="T2", min_df=2, max_df_ratio=0.95)
-    processed, stats = selector.fit_transform(docs)
+    bodies = ["common low high frequent rare", "common low high frequent"]
+    bodies += ["common high frequent"] * 15
+    bodies += ["common frequent", "common", "common"]
+    docs = [Document(str(i), "", text) for i, text in enumerate(bodies)]
+    selector = TermSelector("T2")
+    tokens, stats = selector.fit_transform(docs)
 
-    assert selector.vocabulary == frozenset({"mid", "edge2", "edge4"})
+    assert stats.max_df_ratio == 0.85
+    assert selector.vocabulary == {"low", "high"}
     assert stats.removed_low_df_count == 1
-    assert stats.removed_high_df_count == 1
-    assert processed[0].terms == ["mid", "edge2", "edge4"]
-    # Original positions: common(0), mid(1), edge2(2), edge4(3), rare(4)
-    assert processed[0].positions == [1, 2, 3]
-
-    # Query processing uses fitted T2 vocabulary
-    q_terms = selector.process_query("the common rare mid unknownterm")
-    assert q_terms == ["mid"]
+    assert stats.removed_high_df_count == 2
+    assert tokens["0"] == ["common", "low", "high", "frequent", "rare"]
+    terms, positions, _ = selector.process_query_with_positions(
+        "the common low rare high unknownterm"
+    )
+    assert terms == ["low", "high"]
+    assert positions == [1, 3]
 
 
 def test_empty_document_and_empty_query() -> None:
-    docs = [Document(doc_id="empty", title="", text="")]
-    selector = TermSelector(strategy="T1")
-    processed, stats = selector.fit_transform(docs)
-    assert processed[0].terms == []
-    assert processed[0].positions == []
-    assert processed[0].doc_length == 0
+    selector = TermSelector("T1")
+    tokens, stats = selector.fit_transform([Document("empty", "", "")])
+    assert tokens == {"empty": []}
     assert stats.selected_vocab_size == 0
     assert selector.process_query("") == []
     assert selector.process_query("the and of") == []

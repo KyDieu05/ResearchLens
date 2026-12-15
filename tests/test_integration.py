@@ -19,13 +19,11 @@ def test_all_eight_configurations_end_to_end(tmp_path: Path) -> None:
     indexes_dir = tmp_path / "indexes"
     write_documents_jsonl(docs, processed_dir / "toy" / "documents.jsonl")
 
-    for strat, min_df in [("T1", 1), ("T2", 2)]:
-        proc, sel, _ = prepare_corpus_terms(
-            "toy", strat, docs, min_df=min_df, max_df_ratio=0.95, indexes_dir=indexes_dir
-        )
+    for strat in ["T1", "T2"]:
+        proc, sel, _ = prepare_corpus_terms(strat, docs)
         for idx_type in ["II", "PII"]:
             build_and_save_index(
-                "toy", strat, idx_type, proc, sel, "fp-toy", {"strat": strat}, indexes_dir
+                "toy", strat, idx_type, proc, sel, "fp-toy", indexes_dir
             )
 
     engine = SearchEngine(processed_dir=processed_dir, indexes_dir=indexes_dir)

@@ -84,3 +84,25 @@ def test_validation_reports_duplicates_orphans_and_empty_fields(tmp_path: Path) 
         report,
     )
     assert "documents" in manifest["checksums_sha256"]
+
+
+def test_litsearch_indexes_title_and_abstract_only(monkeypatch) -> None:
+    from datasets import Dataset
+    from ingestion import dataset_loader
+
+    corpus = Dataset.from_list([
+        {"corpusid": "0001", "title": "Example", "abstract": "Summary", "full_paper": "Ignored"},
+        {"corpusid": "0002", "title": "Title only", "abstract": "null", "full_paper": "Ignored"},
+        {"corpusid": "0003", "title": "", "abstract": None, "full_paper": "Ignored"},
+    ])
+    queries = Dataset.from_list([{"query": "example", "corpusids": ["0001", "0003"]}])
+
+    def load_dataset(_name, config, **_kwargs):
+        return corpus if config == "corpus_clean" else queries
+
+    monkeypatch.setattr(dataset_loader, "load_dataset", load_dataset)
+    docs, _, qrels, source = dataset_loader.load_litsearch_raw()
+    assert [doc.doc_id for doc in docs] == ["0001", "0002", "0003"]
+    assert [doc.text for doc in docs] == ["Example\nSummary", "Title only", ""]
+    assert [qrel.doc_id for qrel in qrels] == ["0001", "0003"]
+    assert source["missing_abstract_count"] == 2

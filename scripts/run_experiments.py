@@ -27,6 +27,7 @@ from evaluation.index_metrics import (
     get_system_environment,
 )
 from indexing.index_manager import get_rss_mb, load_index
+from indexing.index_storage import INDEX_FORMAT_VERSION
 from ingestion.schema import (
     Document,
     read_documents_jsonl,
@@ -88,56 +89,26 @@ def _read_rankings_jsonl(path: Path) -> dict[str, list[tuple[str, float]]]:
     return out
 
 
-def _build_real_litsearch_phrase_cases(
-    documents: list[Document],
-) -> tuple[list[PhraseTestCase], dict[str, Any]]:
-    """Select a real LitSearch document with a concrete 2-3 word phrase in its abstract."""
-    # Find a paper whose abstract clearly contains a clean multi-word technical phrase
-    target_doc: Document | None = None
-    target_phrase = ""
-    candidates = [
-        "language models",
-        "neural networks",
-        "question answering",
-        "information retrieval",
-        "machine learning",
-        "gradient descent",
-    ]
-    for doc in documents[:5000]:
-        lower_abs = doc.text.lower()
-        for phr in candidates:
-            if f" {phr} " in f" {lower_abs} ":
-                target_doc = doc
-                target_phrase = phr
-                break
-        if target_doc is not None:
-            break
-
-    if target_doc is None and documents:
-        target_doc = documents[0]
-        words = [w for w in target_doc.text.split() if w.isalpha()]
-        target_phrase = " ".join(words[:2]).lower() if len(words) >= 2 else "research"
-
-    # Build controlled + real-corpus-grounded test suite using the selected real phrase
-    # Also find one doc containing both words in reversed order or separated, if present in first 5000 docs
-    w1, w2 = target_phrase.split()[0], target_phrase.split()[-1]
-    example_info = {
-        "doc_id": target_doc.doc_id if target_doc else "",
-        "title": target_doc.title if target_doc else "",
-        "abstract_snippet": target_doc.text[:500] if target_doc else "",
-        "phrase": target_phrase,
-        "terms": [w1, w2],
+def _real_phrase_example(dataset: str, documents: list[Document]) -> dict[str, Any]:
+    """Find a phrase in a Cranfield body or a LitSearch abstract."""
+    candidates = {
+        "cranfield": ("boundary layer", "heat transfer", "pressure distribution"),
+        "litsearch": ("language models", "neural networks", "question answering",
+                      "information retrieval", "machine learning", "gradient descent"),
     }
-    cases = [
-        PhraseTestCase(
-            case_id="litsearch_real_phrase",
-            phrase=target_phrase,
-            expected_doc_ids=[],  # checked by inclusion of target_doc below
-            must_exclude_doc_ids=[],
-            description=f"Real LitSearch abstract phrase {target_phrase!r} matching paper {example_info['doc_id']}",
-        )
-    ]
-    return cases, example_info
+    for doc in documents:
+        body = doc.metadata.get("abstract", doc.text)
+        lower_body = f" {body.casefold()} "
+        for phrase in candidates[dataset]:
+            if f" {phrase} " in lower_body:
+                start = max(0, lower_body.index(f" {phrase} ") - 100)
+                return {
+                    "doc_id": doc.doc_id,
+                    "title": doc.title,
+                    "snippet": body[start:start + 400],
+                    "phrase": phrase,
+                }
+    raise ValueError(f"No benchmark phrase found in {dataset}")
 
 
 def run_all(
@@ -155,11 +126,16 @@ def run_all(
     artifacts_dir.mkdir(parents=True, exist_ok=True)
 
     manifest_path = artifacts_dir / "manifest.json"
-    if manifest_path.exists() and not force:
+    if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    else:
+        if manifest.get("index_format_version") != INDEX_FORMAT_VERSION:
+            raise ValueError(f"Choose a new run ID to preserve the historical run {run_id!r}.")
+        if not force and (manifest["settings"] != settings or manifest["experiments_config"] != exp_cfg):
+            raise ValueError("Experiment configuration changed. Choose a new run ID or use --force.")
+    if not manifest_path.exists() or force:
         manifest = {
             "run_id": run_id,
+            "index_format_version": INDEX_FORMAT_VERSION,
             "created_at_utc": datetime.now(timezone.utc).isoformat(),
             "git_commit": _git_sha(),
             "environment": get_system_environment(),
@@ -183,10 +159,7 @@ def run_all(
     # Copy build-time vocabulary/index metrics if present
     idx_build_csv = indexes_dir / "index_build_metrics.csv"
     vocab_stats_csv = indexes_dir / "vocabulary_stats.csv"
-    if vocab_stats_csv.exists():
-        (artifacts_dir / "vocabulary_stats.csv").write_text(
-            vocab_stats_csv.read_text(encoding="utf-8"), encoding="utf-8"
-        )
+
 
     dataset_stats: dict[str, Any] = {}
     summary_rows: list[dict[str, Any]] = []
@@ -195,14 +168,20 @@ def run_all(
     index_metric_rows: list[dict[str, Any]] = []
     phrase_eval_report: dict[str, Any] = {}
 
-    if idx_build_csv.exists():
-        index_metric_rows = pd.read_csv(idx_build_csv).to_dict(orient="records")
+    build_rows = pd.read_csv(idx_build_csv)
+    vocab_rows = pd.read_csv(vocab_stats_csv)
 
     for dataset in datasets_list:
         ds_manifest = json.loads(
             (processed_dir / dataset / "manifest.json").read_text(encoding="utf-8")
         )
         corpus_fp = ds_manifest["checksums_sha256"]["documents"]
+        matching_builds = build_rows[
+            (build_rows["dataset"] == dataset) & (build_rows["corpus_fingerprint"] == corpus_fp)
+        ]
+        if len(matching_builds) != 4:
+            raise ValueError(f"Missing current build metrics for {dataset}. Run scripts/build_index.py.")
+        index_metric_rows.extend(matching_builds.to_dict(orient="records"))
         docs = read_documents_jsonl(processed_dir / dataset / "documents.jsonl")
         queries = read_queries_jsonl(eval_dir / dataset / "queries.jsonl")
         qrels = read_qrels_tsv(eval_dir / dataset / "qrels.tsv")
@@ -215,7 +194,7 @@ def run_all(
             "num_queries": len(queries),
             "num_qrels": len(qrels),
         }
-        doc_lengths_raw = [len(d.title.split()) + len(d.text.split()) for d in docs]
+        doc_lengths_raw = [len(d.text.split()) for d in docs]
         dataset_stats[dataset] = {
             "num_documents": len(docs),
             "num_queries": len(queries),
@@ -250,7 +229,6 @@ def run_all(
                     index_type=it,
                     indexes_dir=indexes_dir,
                     expected_fingerprint=corpus_fp,
-                    expected_schema_version=str(settings["indexing"]["schema_version"]),
                 )
                 active_bundle_key = key
             return active_bundle
@@ -372,6 +350,7 @@ def run_all(
                     "summary_row": s_row,
                 }
                 manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+                del retriever
                 print(
                     f"[run_experiments] {run_key} ({strat}/{idx_type}/{ranker_name}): "
                     f"MAP@100={agg.map_at_k:.4f}, nDCG@10={agg.ndcg_at_10:.4f}, "
@@ -454,48 +433,48 @@ def run_all(
                 baseline_rows.append(b_row)
                 manifest["baselines"][f"{dataset}:{b_id}"] = b_row
 
-        # Separate phrase functionality benchmark on LitSearch (and Cranfield)
-        if dataset == "litsearch":
-            docs_map = {d.doc_id: (d.title, d.text) for d in docs}
-            _, real_ex = _build_real_litsearch_phrase_cases(docs)
-            target_id = real_ex["doc_id"]
-            phrase_str = real_ex["phrase"]
+        # Check phrase retrieval on one real document from each benchmark.
+        docs_map = {d.doc_id: d.text for d in docs}
+        real_ex = _real_phrase_example(dataset, docs)
+        target_id = real_ex["doc_id"]
+        phrase_str = real_ex["phrase"]
 
-            t1_ii_bundle = get_bundle_single("T1", "II")
-            ii_ret = BooleanRetriever(t1_ii_bundle.index, t1_ii_bundle.selector)
-            t0 = time.perf_counter()
-            ii_phrase_resp = ii_ret.search_phrase(phrase_str, top_k=0)
-            ii_lat_ms = (time.perf_counter() - t0) * 1000.0
-            ii_and_hits = ii_ret.search_boolean(phrase_str, default_operator="AND", top_k=0)
+        t1_ii_bundle = get_bundle_single("T1", "II")
+        ii_ret = BooleanRetriever(t1_ii_bundle.index, t1_ii_bundle.selector)
+        t0 = time.perf_counter()
+        ii_phrase_resp = ii_ret.search_phrase(phrase_str, top_k=0)
+        ii_lat_ms = (time.perf_counter() - t0) * 1000.0
+        ii_and_hits = ii_ret.search_boolean(phrase_str, default_operator="AND", top_k=0)
+        del ii_ret, t1_ii_bundle
 
-            t1_pii_bundle = get_bundle_single("T1", "PII")
-            pii_ret = BooleanRetriever(t1_pii_bundle.index, t1_pii_bundle.selector)
-            pii_idx = t1_pii_bundle.index
-            t1_sel = t1_pii_bundle.selector
-            p_terms = t1_sel.process_query(phrase_str)
-            term_positions_in_doc = {
-                t: pii_idx.positions(t, target_id) for t in p_terms
-            }
-            t0 = time.perf_counter()
-            pii_phrase_resp = pii_ret.search_phrase(
-                phrase_str, top_k=0, exact_text_getter=lambda did: docs_map[did]
-            )
-            pii_lat_ms = (time.perf_counter() - t0) * 1000.0
+        t1_pii_bundle = get_bundle_single("T1", "PII")
+        pii_ret = BooleanRetriever(t1_pii_bundle.index, t1_pii_bundle.selector)
+        pii_idx = t1_pii_bundle.index
+        t1_sel = t1_pii_bundle.selector
+        p_terms = t1_sel.process_query(phrase_str)
+        term_positions_in_doc = {
+            t: pii_idx.get_posting(t, target_id).positions for t in p_terms
+        }
+        t0 = time.perf_counter()
+        pii_phrase_resp = pii_ret.search_phrase(
+            phrase_str, top_k=0, exact_text_getter=lambda did: docs_map[did]
+        )
+        pii_lat_ms = (time.perf_counter() - t0) * 1000.0
 
-            phrase_eval_report["litsearch_real_example"] = {
-                **real_ex,
-                "stemmed_terms": p_terms,
-                "positions_in_target_doc": term_positions_in_doc,
-                "ii_supported": ii_phrase_resp.supported,
-                "ii_reason": ii_phrase_resp.reason,
-                "ii_boolean_and_hit_count": len(ii_and_hits),
-                "ii_latency_ms": round(ii_lat_ms, 4),
-                "pii_supported": pii_phrase_resp.supported,
-                "pii_hit_count": len(pii_phrase_resp.doc_ids),
-                "pii_contains_target_doc": target_id in pii_phrase_resp.doc_ids,
-                "pii_sample_hits": pii_phrase_resp.doc_ids[:10],
-                "pii_latency_ms": round(pii_lat_ms, 4),
-            }
+        phrase_eval_report[f"{dataset}_real_example"] = {
+            **real_ex,
+            "stemmed_terms": p_terms,
+            "positions_in_target_doc": term_positions_in_doc,
+            "ii_supported": ii_phrase_resp.supported,
+            "ii_reason": ii_phrase_resp.reason,
+            "ii_boolean_and_hit_count": len(ii_and_hits),
+            "ii_latency_ms": round(ii_lat_ms, 4),
+            "pii_supported": pii_phrase_resp.supported,
+            "pii_hit_count": len(pii_phrase_resp.doc_ids),
+            "pii_contains_target_doc": target_id in pii_phrase_resp.doc_ids,
+            "pii_sample_hits": pii_phrase_resp.doc_ids[:10],
+            "pii_latency_ms": round(pii_lat_ms, 4),
+        }
 
         active_bundle = None
         active_bundle_key = None
@@ -511,31 +490,35 @@ def run_all(
         DocCls("p1", "Title", "we study neural retrieval models"),
         DocCls("p2", "Title", "methods of neural retrieval work"),
         DocCls("p3", "Title", "retrieval neural models fail order"),
-        DocCls("p4", "Title of neural", "retrieval crosses boundary"),
+        DocCls("p4", "Title of neural", "Title of neural\nretrieval crosses boundary"),
         DocCls("p5", "Title", "methods for neural retrieval exist"),
         DocCls("p6", "Title", "deep deep learning works"),
         DocCls("p7", "Title", "deep learning only once"),
         DocCls("p8", "Title", "neural rareword retrieval paper"),
     ]
-    syn_map = {d.doc_id: (d.title, d.text) for d in syn_docs}
+    syn_map = {d.doc_id: d.text for d in syn_docs}
     t1_sel = TermSelector("T1")
     t1_proc, _ = t1_sel.fit_transform(syn_docs)
-    t1_ii = InvertedIndex.build(t1_proc)
-    t1_pii = PositionalIndex.build(t1_proc)
+    t1_ii = InvertedIndex()
+    t1_ii.build(t1_proc, t1_sel.vocabulary)
+    t1_pii = PositionalIndex()
+    t1_pii.build(t1_proc, t1_sel.vocabulary)
     t1_cases = [
-        PhraseTestCase("exact_adj", "neural retrieval", ["p1", "p2", "p5"], ["p3", "p4", "p8"], "Adjacent phrase excluding reversed, cross-field, and gapped", expect_supported_by_index={"II": False, "PII": True}),
+        PhraseTestCase("exact_adj", "neural retrieval", ["p1", "p2", "p4", "p5"], ["p3", "p8"], "Adjacent phrase in the combined T1 stream", expect_supported_by_index={"II": False, "PII": True}),
         PhraseTestCase("stop_gap", "methods of neural retrieval", ["p2"], ["p1", "p3", "p4", "p5"], "Phrase with internal stopword rejecting 'for' false positive", expect_supported_by_index={"II": False, "PII": True}),
         PhraseTestCase("repeated_terms", "deep deep learning", ["p6"], ["p7"], "Repeated adjacent term phrase", expect_supported_by_index={"II": False, "PII": True}),
         PhraseTestCase("reversed", "retrieval neural", ["p3"], ["p1", "p2", "p4", "p5"], "Reversed term order", expect_supported_by_index={"II": False, "PII": True}),
-        PhraseTestCase("cross_field_reject", "neural retrieval crosses", [], ["p4"], "Reject cross-field boundary match", expect_supported_by_index={"II": False, "PII": True}),
+        PhraseTestCase("cross_field_match", "neural retrieval crosses", ["p4"], [], "Match across the joined LitSearch fields", expect_supported_by_index={"II": False, "PII": True}),
         PhraseTestCase("oov_phrase", "quantum retrieval", [], ["p1", "p2", "p3", "p4", "p5"], "OOV term yields empty match", expect_supported_by_index={"II": False, "PII": True}),
         PhraseTestCase("all_stopwords", "of the and", [], [], "All stopwords -> unsupported", expect_supported_by_index={"II": False, "PII": False}),
     ]
 
-    t2_sel = TermSelector("T2", min_df=2, max_df_ratio=0.95)
+    t2_sel = TermSelector("T2")
     t2_proc, _ = t2_sel.fit_transform(syn_docs)
-    t2_ii = InvertedIndex.build(t2_proc)
-    t2_pii = PositionalIndex.build(t2_proc)
+    t2_ii = InvertedIndex()
+    t2_ii.build(t2_proc, t2_sel.vocabulary)
+    t2_pii = PositionalIndex()
+    t2_pii.build(t2_proc, t2_sel.vocabulary)
     t2_cases = [
         PhraseTestCase("t2_filtered_gap", "neural rareword retrieval", ["p8"], ["p1", "p2", "p4", "p5"], "T2 DF-filtered internal term verified against normalized text", expect_supported_by_index={"II": False, "PII": True}),
         PhraseTestCase("t2_all_filtered", "rareword", [], [], "All phrase terms filtered by T2 DF -> unsupported", expect_supported_by_index={"II": False, "PII": False}),
@@ -560,6 +543,9 @@ def run_all(
         json.dumps(dataset_stats, indent=2), encoding="utf-8"
     )
     _write_csv(artifacts_dir / "index_metrics.csv", index_metric_rows)
+    vocab_rows[vocab_rows["dataset"].isin(datasets_list)].to_csv(
+        artifacts_dir / "vocabulary_stats.csv", index=False
+    )
     _write_csv(artifacts_dir / "summary.csv", summary_rows)
     _write_csv(artifacts_dir / "baseline_summary.csv", baseline_rows)
     _write_csv(artifacts_dir / "per_query_metrics.csv", per_query_rows)
@@ -573,7 +559,7 @@ def run_all(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run full IR benchmark experiments.")
-    parser.add_argument("--run-id", default="main_run")
+    parser.add_argument("--run-id", default="aligned_pipeline")
     parser.add_argument("--datasets", nargs="+", default=None)
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()

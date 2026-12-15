@@ -24,8 +24,10 @@ def test_tfidf_hand_calculated_cosine_and_tie_breaking() -> None:
     ]
     selector = TermSelector(strategy="T1")
     processed, _ = selector.fit_transform(docs)
-    ii = InvertedIndex.build(processed)
-    pii = PositionalIndex.build(processed)
+    ii = InvertedIndex()
+    ii.build(processed)
+    pii = PositionalIndex()
+    pii.build(processed)
 
     r_ii = TfidfRetriever(ii, selector)
     r_pii = TfidfRetriever(pii, selector)
@@ -67,7 +69,8 @@ def test_tfidf_repeated_query_terms_oov_empty_and_zero_norm() -> None:
     ]
     selector = TermSelector(strategy="T1")
     processed, _ = selector.fit_transform(docs)
-    ii = InvertedIndex.build(processed)
+    ii = InvertedIndex()
+    ii.build(processed)
     r = TfidfRetriever(ii, selector)
 
     assert r.search("") == []

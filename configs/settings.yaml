@@ -22,26 +22,7 @@ datasets:
     split: full
     relevance_threshold: 0
 
-preprocessing:
-  tokenizer_pattern: "[a-z0-9]+"
-  lowercase: true
-  stopword_source: nltk_english
-  stemmer: porter
-  field_boundary_gap: 1
-  term_strategies:
-    T1:
-      use_stopwords: true
-      use_stemming: true
-      min_df: 1
-      max_df_ratio: 1.0
-    T2:
-      use_stopwords: true
-      use_stemming: true
-      min_df: 2
-      max_df_ratio: 0.95
-
 indexing:
-  schema_version: "2.0"
   index_types:
     - II
     - PII
