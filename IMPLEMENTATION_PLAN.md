@@ -43,18 +43,18 @@ Adapt the existing layout rather than replacing it. Suggested modules:
 
 Use a shared index interface exposing postings, TF, DF, document lengths, corpus size and average document length. PII additionally exposes positions. Both rankers must consume either index without duplicating ranking logic. Separate ingestion, preprocessing, indexing, ranking and evaluation so each can be tested and timed independently.
 
-## 4. Decisions to record before implementation
+## 4. Pipeline decisions
 
-The source leaves the following parameters open. The values below are proposed defaults, not lecturer requirements. Record actual choices and justification in `docs/methodology.md` and config; preserve existing equivalent conventions if justified. Do not tune on the final evaluation queries.
+The course specification leaves several parameters open. The current choices and the reasons for them are recorded in [methodology](docs/methodology.md). The milestone checklist below records the original work plan. See [implementation status](docs/implementation_status.md) for outcomes.
 
 -   Python version and dependency lock: follow repository; otherwise Python 3.11+ with pinned dependencies.
--   Text fields: title + abstract/body as available; use the same fields for all configurations; prevent phrase matches crossing field boundaries.
+-   Text fields: Cranfield body and LitSearch title plus abstract across all configurations.
 -   T1: lowercase, tokenize, English stopword removal, Porter stemming. Freeze tokenizer and stopword list/version.
--   T2: T1 followed by corpus-level DF filtering. Initial defaults min_df=2, max_df_ratio=0.95 (inclusive bounds). Compute DF on corpus only, not queries or qrels. Log thresholds and actual removed terms. Use the same vocabulary for query processing.
+-   T2: T1 followed by corpus-level DF filtering. Defaults min_df=2, max_df_ratio=0.85 (inclusive bounds). Compute DF on corpus only, not queries or qrels. Log thresholds and actual removed terms. Use the same vocabulary for query processing.
 -   TF-IDF: raw TF times smoothed IDF `ln((N+1)/(df+1))+1`, cosine similarity with full document and query norms. Explain the choice; handle zero vectors.
 -   BM25: k1=1.2, b=0.75; positive IDF `ln(1+(N-df+0.5)/(df+0.5))`; document length measured after selected preprocessing. Document query-term repetition policy (default unique terms for BM25). Handle empty corpus and zero average length.
 -   Relevance: inspect actual qrels semantics first; proposed binary threshold relevance \> 0 only if supported by dataset encoding. Preserve graded labels for nDCG; document treatment of unjudged documents and queries without positives.
--   Phrase semantics: retain original token offsets before stopword/DF removal; do not renumber surviving tokens. For exact normalized phrase matching including filtered words, verify candidate text against original normalized token sequence, or explicitly report unsupported cases. Do not claim exact phrase matching from compressed positions. II cannot independently verify adjacency; any text-scan fallback must be separately labeled and measured.
+-   Phrase semantics: use offsets in the T1 stream and retain gaps after T2 filtering. Verify against the normalized text when the query contains removed tokens and the document text is available. Positional phrase retrieval requires PII.
 -   Ranking: deterministic score descending, then doc_id ascending; return at most 100 positive-score results; no duplicate IDs.
 
 ## 5. Milestone 1 --- Data ingestion and preprocessing (source day 1)
