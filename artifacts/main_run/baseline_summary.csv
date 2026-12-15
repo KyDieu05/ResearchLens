@@ -1,0 +1,9 @@
+dataset,baseline_id,term_strategy,index_type,ranker,num_queries_evaluated,map_at_100,macro_precision,macro_recall,macro_f1,mrr_at_100,ndcg_at_10,p_at_10,r_at_10,zero_hit_queries,latency_mean_ms
+cranfield,B0_AND_T1,T1,II,boolean_AND,225,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,225,0.0139
+cranfield,B0_OR_T1,T1,II,boolean_OR,225,0.011859,0.009022,0.136686,0.016412,0.015901,0.00468,0.007556,0.008689,0,0.2714
+cranfield,B0_AND_T2,T2,II,boolean_AND,225,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,225,0.0148
+cranfield,B0_OR_T2,T2,II,boolean_OR,225,0.011859,0.009022,0.136686,0.016412,0.015901,0.00468,0.007556,0.008689,0,0.2783
+litsearch,B0_AND_T1,T1,II,boolean_AND,597,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,597,0.0158
+litsearch,B0_OR_T1,T1,II,boolean_OR,597,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,17.8667
+litsearch,B0_AND_T2,T2,II,boolean_AND,597,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,597,0.0147
+litsearch,B0_OR_T2,T2,II,boolean_OR,597,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,17.9184

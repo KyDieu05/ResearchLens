@@ -1,0 +1,488 @@
+{
+  "litsearch_real_example": {
+    "doc_id": "263605472",
+    "title": "MULTI-TASK LEARNING WITH 3D-AWARE REGULARIZATION",
+    "abstract_snippet": "Deep neural networks have become a standard building block for designing models that can perform multiple dense computer vision tasks such as depth estimation and semantic segmentation thanks to their ability to capture complex correlations in high dimensional feature space across tasks.However, the cross-task correlations that are learned in the unstructured feature space can be extremely noisy and susceptible to overfitting, consequently hurting performance.We propose to address this problem b",
+    "phrase": "neural networks",
+    "terms": [
+      "neural",
+      "networks"
+    ],
+    "stemmed_terms": [
+      "neural",
+      "network"
+    ],
+    "positions_in_target_doc": {
+      "neural": [
+        9
+      ],
+      "network": [
+        10
+      ]
+    },
+    "ii_supported": false,
+    "ii_reason": "Inverted Index (II) stores only (doc_id, tf) without term positions and cannot verify word order or adjacency.",
+    "ii_boolean_and_hit_count": 5291,
+    "ii_latency_ms": 0.0364,
+    "pii_supported": true,
+    "pii_hit_count": 4861,
+    "pii_contains_target_doc": true,
+    "pii_sample_hits": [
+      "10092362",
+      "10135357",
+      "10140027",
+      "102350463",
+      "102350771",
+      "102350891",
+      "102351524",
+      "102351537",
+      "102351546",
+      "102351836"
+    ],
+    "pii_latency_ms": 38.3315
+  },
+  "controlled_suite": {
+    "II": {
+      "index_type": "II",
+      "total_cases": 7,
+      "supported_cases": 0,
+      "unsupported_cases": 7,
+      "passed_cases": 0,
+      "accuracy_on_supported": null,
+      "cases": [
+        {
+          "case_id": "exact_adj",
+          "phrase": "neural retrieval",
+          "description": "Adjacent phrase excluding reversed, cross-field, and gapped",
+          "expect_supported": true,
+          "supported": false,
+          "reason": "Inverted Index (II) stores only (doc_id, tf) without term positions and cannot verify word order or adjacency.",
+          "verified_exact": false,
+          "surviving_terms": [
+            "neural",
+            "retriev"
+          ],
+          "surviving_offsets": [
+            0,
+            1
+          ],
+          "expected_doc_ids": [
+            "p1",
+            "p2",
+            "p5"
+          ],
+          "returned_doc_ids": [],
+          "passed": null,
+          "latency_ms": 0.004541998350759968
+        },
+        {
+          "case_id": "stop_gap",
+          "phrase": "methods of neural retrieval",
+          "description": "Phrase with internal stopword rejecting 'for' false positive",
+          "expect_supported": true,
+          "supported": false,
+          "reason": "Inverted Index (II) stores only (doc_id, tf) without term positions and cannot verify word order or adjacency.",
+          "verified_exact": false,
+          "surviving_terms": [
+            "method",
+            "neural",
+            "retriev"
+          ],
+          "surviving_offsets": [
+            0,
+            2,
+            3
+          ],
+          "expected_doc_ids": [
+            "p2"
+          ],
+          "returned_doc_ids": [],
+          "passed": null,
+          "latency_ms": 0.0020000006770715117
+        },
+        {
+          "case_id": "repeated_terms",
+          "phrase": "deep deep learning",
+          "description": "Repeated adjacent term phrase",
+          "expect_supported": true,
+          "supported": false,
+          "reason": "Inverted Index (II) stores only (doc_id, tf) without term positions and cannot verify word order or adjacency.",
+          "verified_exact": false,
+          "surviving_terms": [
+            "deep",
+            "deep",
+            "learn"
+          ],
+          "surviving_offsets": [
+            0,
+            1,
+            2
+          ],
+          "expected_doc_ids": [
+            "p6"
+          ],
+          "returned_doc_ids": [],
+          "passed": null,
+          "latency_ms": 0.0015000005078036338
+        },
+        {
+          "case_id": "reversed",
+          "phrase": "retrieval neural",
+          "description": "Reversed term order",
+          "expect_supported": true,
+          "supported": false,
+          "reason": "Inverted Index (II) stores only (doc_id, tf) without term positions and cannot verify word order or adjacency.",
+          "verified_exact": false,
+          "surviving_terms": [
+            "retriev",
+            "neural"
+          ],
+          "surviving_offsets": [
+            0,
+            1
+          ],
+          "expected_doc_ids": [
+            "p3"
+          ],
+          "returned_doc_ids": [],
+          "passed": null,
+          "latency_ms": 0.0011669981176964939
+        },
+        {
+          "case_id": "cross_field_reject",
+          "phrase": "neural retrieval crosses",
+          "description": "Reject cross-field boundary match",
+          "expect_supported": true,
+          "supported": false,
+          "reason": "Inverted Index (II) stores only (doc_id, tf) without term positions and cannot verify word order or adjacency.",
+          "verified_exact": false,
+          "surviving_terms": [
+            "neural",
+            "retriev",
+            "cross"
+          ],
+          "surviving_offsets": [
+            0,
+            1,
+            2
+          ],
+          "expected_doc_ids": [],
+          "returned_doc_ids": [],
+          "passed": null,
+          "latency_ms": 0.0014170000213198364
+        },
+        {
+          "case_id": "oov_phrase",
+          "phrase": "quantum retrieval",
+          "description": "OOV term yields empty match",
+          "expect_supported": true,
+          "supported": false,
+          "reason": "Inverted Index (II) stores only (doc_id, tf) without term positions and cannot verify word order or adjacency.",
+          "verified_exact": false,
+          "surviving_terms": [
+            "quantum",
+            "retriev"
+          ],
+          "surviving_offsets": [
+            0,
+            1
+          ],
+          "expected_doc_ids": [],
+          "returned_doc_ids": [],
+          "passed": null,
+          "latency_ms": 0.04162500044913031
+        },
+        {
+          "case_id": "all_stopwords",
+          "phrase": "of the and",
+          "description": "All stopwords -> unsupported",
+          "expect_supported": false,
+          "supported": false,
+          "reason": "Inverted Index (II) stores only (doc_id, tf) without term positions and cannot verify word order or adjacency.",
+          "verified_exact": false,
+          "surviving_terms": [],
+          "surviving_offsets": [],
+          "expected_doc_ids": [],
+          "returned_doc_ids": [],
+          "passed": null,
+          "latency_ms": 0.0016660014807712287
+        }
+      ]
+    },
+    "PII": {
+      "index_type": "PII",
+      "total_cases": 7,
+      "supported_cases": 6,
+      "unsupported_cases": 1,
+      "passed_cases": 6,
+      "accuracy_on_supported": 1.0,
+      "cases": [
+        {
+          "case_id": "exact_adj",
+          "phrase": "neural retrieval",
+          "description": "Adjacent phrase excluding reversed, cross-field, and gapped",
+          "expect_supported": true,
+          "supported": true,
+          "reason": "Matched via PII exact adjacent positions.",
+          "verified_exact": true,
+          "surviving_terms": [
+            "neural",
+            "retriev"
+          ],
+          "surviving_offsets": [
+            0,
+            1
+          ],
+          "expected_doc_ids": [
+            "p1",
+            "p2",
+            "p5"
+          ],
+          "returned_doc_ids": [
+            "p1",
+            "p2",
+            "p5"
+          ],
+          "passed": true,
+          "latency_ms": 0.08850000085658394
+        },
+        {
+          "case_id": "stop_gap",
+          "phrase": "methods of neural retrieval",
+          "description": "Phrase with internal stopword rejecting 'for' false positive",
+          "expect_supported": true,
+          "supported": true,
+          "reason": "Matched via PII relative offsets and verified against normalized document tokens.",
+          "verified_exact": true,
+          "surviving_terms": [
+            "method",
+            "neural",
+            "retriev"
+          ],
+          "surviving_offsets": [
+            0,
+            2,
+            3
+          ],
+          "expected_doc_ids": [
+            "p2"
+          ],
+          "returned_doc_ids": [
+            "p2"
+          ],
+          "passed": true,
+          "latency_ms": 0.02579200008767657
+        },
+        {
+          "case_id": "repeated_terms",
+          "phrase": "deep deep learning",
+          "description": "Repeated adjacent term phrase",
+          "expect_supported": true,
+          "supported": true,
+          "reason": "Matched via PII exact adjacent positions.",
+          "verified_exact": true,
+          "surviving_terms": [
+            "deep",
+            "deep",
+            "learn"
+          ],
+          "surviving_offsets": [
+            0,
+            1,
+            2
+          ],
+          "expected_doc_ids": [
+            "p6"
+          ],
+          "returned_doc_ids": [
+            "p6"
+          ],
+          "passed": true,
+          "latency_ms": 0.012458000128390267
+        },
+        {
+          "case_id": "reversed",
+          "phrase": "retrieval neural",
+          "description": "Reversed term order",
+          "expect_supported": true,
+          "supported": true,
+          "reason": "Matched via PII exact adjacent positions.",
+          "verified_exact": true,
+          "surviving_terms": [
+            "retriev",
+            "neural"
+          ],
+          "surviving_offsets": [
+            0,
+            1
+          ],
+          "expected_doc_ids": [
+            "p3"
+          ],
+          "returned_doc_ids": [
+            "p3"
+          ],
+          "passed": true,
+          "latency_ms": 0.05104199954075739
+        },
+        {
+          "case_id": "cross_field_reject",
+          "phrase": "neural retrieval crosses",
+          "description": "Reject cross-field boundary match",
+          "expect_supported": true,
+          "supported": true,
+          "reason": "Matched via PII exact adjacent positions.",
+          "verified_exact": true,
+          "surviving_terms": [
+            "neural",
+            "retriev",
+            "cross"
+          ],
+          "surviving_offsets": [
+            0,
+            1,
+            2
+          ],
+          "expected_doc_ids": [],
+          "returned_doc_ids": [],
+          "passed": true,
+          "latency_ms": 0.009250001312466338
+        },
+        {
+          "case_id": "oov_phrase",
+          "phrase": "quantum retrieval",
+          "description": "OOV term yields empty match",
+          "expect_supported": true,
+          "supported": true,
+          "reason": "Term 'quantum' not in vocabulary.",
+          "verified_exact": true,
+          "surviving_terms": [
+            "quantum",
+            "retriev"
+          ],
+          "surviving_offsets": [
+            0,
+            1
+          ],
+          "expected_doc_ids": [],
+          "returned_doc_ids": [],
+          "passed": true,
+          "latency_ms": 0.0020420011423993856
+        },
+        {
+          "case_id": "all_stopwords",
+          "phrase": "of the and",
+          "description": "All stopwords -> unsupported",
+          "expect_supported": false,
+          "supported": false,
+          "reason": "All phrase tokens were filtered out by stopword/DF selection; no indexed terms remain to match.",
+          "verified_exact": false,
+          "surviving_terms": [],
+          "surviving_offsets": [],
+          "expected_doc_ids": [],
+          "returned_doc_ids": [],
+          "passed": null,
+          "latency_ms": 0.0014159995771478862
+        }
+      ]
+    },
+    "T2_II": {
+      "index_type": "II",
+      "total_cases": 2,
+      "supported_cases": 0,
+      "unsupported_cases": 2,
+      "passed_cases": 0,
+      "accuracy_on_supported": null,
+      "cases": [
+        {
+          "case_id": "t2_filtered_gap",
+          "phrase": "neural rareword retrieval",
+          "description": "T2 DF-filtered internal term verified against normalized text",
+          "expect_supported": true,
+          "supported": false,
+          "reason": "Inverted Index (II) stores only (doc_id, tf) without term positions and cannot verify word order or adjacency.",
+          "verified_exact": false,
+          "surviving_terms": [
+            "neural",
+            "retriev"
+          ],
+          "surviving_offsets": [
+            0,
+            2
+          ],
+          "expected_doc_ids": [
+            "p8"
+          ],
+          "returned_doc_ids": [],
+          "passed": null,
+          "latency_ms": 0.0018330028979107738
+        },
+        {
+          "case_id": "t2_all_filtered",
+          "phrase": "rareword",
+          "description": "All phrase terms filtered by T2 DF -> unsupported",
+          "expect_supported": false,
+          "supported": false,
+          "reason": "Inverted Index (II) stores only (doc_id, tf) without term positions and cannot verify word order or adjacency.",
+          "verified_exact": false,
+          "surviving_terms": [],
+          "surviving_offsets": [],
+          "expected_doc_ids": [],
+          "returned_doc_ids": [],
+          "passed": null,
+          "latency_ms": 0.0011669981176964939
+        }
+      ]
+    },
+    "T2_PII": {
+      "index_type": "PII",
+      "total_cases": 2,
+      "supported_cases": 1,
+      "unsupported_cases": 1,
+      "passed_cases": 1,
+      "accuracy_on_supported": 1.0,
+      "cases": [
+        {
+          "case_id": "t2_filtered_gap",
+          "phrase": "neural rareword retrieval",
+          "description": "T2 DF-filtered internal term verified against normalized text",
+          "expect_supported": true,
+          "supported": true,
+          "reason": "Matched via PII relative offsets and verified against normalized document tokens.",
+          "verified_exact": true,
+          "surviving_terms": [
+            "neural",
+            "retriev"
+          ],
+          "surviving_offsets": [
+            0,
+            2
+          ],
+          "expected_doc_ids": [
+            "p8"
+          ],
+          "returned_doc_ids": [
+            "p8"
+          ],
+          "passed": true,
+          "latency_ms": 0.05566600157180801
+        },
+        {
+          "case_id": "t2_all_filtered",
+          "phrase": "rareword",
+          "description": "All phrase terms filtered by T2 DF -> unsupported",
+          "expect_supported": false,
+          "supported": false,
+          "reason": "All phrase tokens were filtered out by stopword/DF selection; no indexed terms remain to match.",
+          "verified_exact": false,
+          "surviving_terms": [],
+          "surviving_offsets": [],
+          "expected_doc_ids": [],
+          "returned_doc_ids": [],
+          "passed": null,
+          "latency_ms": 0.0012500022421590984
+        }
+      ]
+    }
+  }
+}

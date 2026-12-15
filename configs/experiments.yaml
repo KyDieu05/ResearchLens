@@ -1,0 +1,45 @@
+# Controlled Experiment Matrix (E1--E8 per dataset)
+datasets:
+  - cranfield
+  - litsearch
+
+experiments:
+  - id: E1
+    term_strategy: T1
+    index_type: II
+    ranker: tfidf
+  - id: E2
+    term_strategy: T1
+    index_type: II
+    ranker: bm25
+  - id: E3
+    term_strategy: T2
+    index_type: II
+    ranker: tfidf
+  - id: E4
+    term_strategy: T2
+    index_type: II
+    ranker: bm25
+  - id: E5
+    term_strategy: T1
+    index_type: PII
+    ranker: tfidf
+  - id: E6
+    term_strategy: T1
+    index_type: PII
+    ranker: bm25
+  - id: E7
+    term_strategy: T2
+    index_type: PII
+    ranker: tfidf
+  - id: E8
+    term_strategy: T2
+    index_type: PII
+    ranker: bm25
+
+baseline:
+  id: B0
+  ranker: boolean
+  default_operator: AND
+  ordering: doc_id_asc
+  top_k: 100

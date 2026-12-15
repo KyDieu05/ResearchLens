@@ -1,0 +1,1012 @@
+{
+  "run_id": "issue1_review_run",
+  "created_at_utc": "2026-12-12T12:11:25.369844+00:00",
+  "git_commit": "773ab5283192c6a4d4f9298a430b5593570270c2",
+  "environment": {
+    "os": "macOS-26.7.3-arm64-arm-64bit",
+    "python_version": "3.11.15",
+    "cpu_count_logical": 10,
+    "ram_total_gb": 32.0
+  },
+  "settings": {
+    "paths": {
+      "raw_dir": "data/raw",
+      "processed_dir": "data/processed",
+      "evaluation_dir": "data/evaluation",
+      "indexes_dir": "indexes",
+      "artifacts_dir": "artifacts"
+    },
+    "datasets": {
+      "cranfield": {
+        "source": "ir_datasets",
+        "dataset_id": "cranfield",
+        "relevance_threshold": 0
+      },
+      "litsearch": {
+        "source": "huggingface",
+        "dataset_id": "princeton-nlp/LitSearch",
+        "revision": "9573fb284a1026c998df47024b888a163f0f0e25",
+        "corpus_config": "corpus_clean",
+        "query_config": "query",
+        "split": "full",
+        "relevance_threshold": 0
+      }
+    },
+    "preprocessing": {
+      "tokenizer_pattern": "[a-z0-9]+",
+      "lowercase": true,
+      "stopword_source": "nltk_english",
+      "stemmer": "porter",
+      "field_boundary_gap": 1,
+      "term_strategies": {
+        "T1": {
+          "use_stopwords": true,
+          "use_stemming": true,
+          "min_df": 1,
+          "max_df_ratio": 1.0
+        },
+        "T2": {
+          "use_stopwords": true,
+          "use_stemming": true,
+          "min_df": 2,
+          "max_df_ratio": 0.95
+        }
+      }
+    },
+    "indexing": {
+      "schema_version": "2.0",
+      "index_types": [
+        "II",
+        "PII"
+      ]
+    },
+    "retrieval": {
+      "top_k": 100,
+      "tfidf": {
+        "tf_mode": "raw",
+        "idf_formula": "ln((N+1)/(df+1))+1",
+        "normalize_docs": true,
+        "normalize_query": true
+      },
+      "bm25": {
+        "k1": 1.2,
+        "b": 0.75,
+        "unique_query_terms": true
+      }
+    },
+    "evaluation": {
+      "top_k": 100,
+      "cutoff_at_k": 10,
+      "latency_warmup_runs": 1,
+      "latency_measured_runs": 3
+    }
+  },
+  "experiments_config": {
+    "datasets": [
+      "cranfield",
+      "litsearch"
+    ],
+    "experiments": [
+      {
+        "id": "E1",
+        "term_strategy": "T1",
+        "index_type": "II",
+        "ranker": "tfidf"
+      },
+      {
+        "id": "E2",
+        "term_strategy": "T1",
+        "index_type": "II",
+        "ranker": "bm25"
+      },
+      {
+        "id": "E3",
+        "term_strategy": "T2",
+        "index_type": "II",
+        "ranker": "tfidf"
+      },
+      {
+        "id": "E4",
+        "term_strategy": "T2",
+        "index_type": "II",
+        "ranker": "bm25"
+      },
+      {
+        "id": "E5",
+        "term_strategy": "T1",
+        "index_type": "PII",
+        "ranker": "tfidf"
+      },
+      {
+        "id": "E6",
+        "term_strategy": "T1",
+        "index_type": "PII",
+        "ranker": "bm25"
+      },
+      {
+        "id": "E7",
+        "term_strategy": "T2",
+        "index_type": "PII",
+        "ranker": "tfidf"
+      },
+      {
+        "id": "E8",
+        "term_strategy": "T2",
+        "index_type": "PII",
+        "ranker": "bm25"
+      }
+    ],
+    "baseline": {
+      "id": "B0",
+      "ranker": "boolean",
+      "default_operator": "AND",
+      "ordering": "doc_id_asc",
+      "top_k": 100
+    }
+  },
+  "datasets": {
+    "cranfield": {
+      "source": {
+        "loader": "ir_datasets",
+        "ir_datasets_version": "0.6.3",
+        "dataset_id": "cranfield",
+        "qrels_defs": {
+          "-1": "References of no interest.",
+          "1": "References of minimum interest, for example, those that have been included from an historical viewpoint.",
+          "2": "References which were useful, either as general background to the work or as suggesting methods of tackling certain aspects of the work.",
+          "3": "References of a high degree of relevance, the lack of which either would have made the research impracticable or would have resulted in a considerable amount of extra work.",
+          "4": "References which are a complete answer to the question."
+        },
+        "title_prefix_stripped_from_text_count": 1396
+      },
+      "checksums_sha256": {
+        "documents": "544de577fbadf57235209a3e34af013fa69c59ae4ad596d7b3a4ec06676b67ae",
+        "queries": "6a85eafd1167c38316ff62bfbe9e5b0e8e106bcd3ef13b8db55e7372a70e8716",
+        "qrels": "39f96e1bdff567c69c0a4f50d24c4155eeb09d4a95ce53ea4849e6c38904cac9"
+      },
+      "num_documents": 1400,
+      "num_queries": 225,
+      "num_qrels": 1837
+    },
+    "litsearch": {
+      "source": {
+        "loader": "huggingface_datasets",
+        "dataset_id": "princeton-nlp/LitSearch",
+        "revision": "9573fb284a1026c998df47024b888a163f0f0e25",
+        "corpus_config": "corpus_clean",
+        "query_config": "query",
+        "split": "full",
+        "text_field_policy": "title + abstract; if abstract empty, fallback to first 2500 chars of full_paper",
+        "abstract_present_count": 56194,
+        "fallback_full_paper_count": 7979,
+        "empty_text_count": 10
+      },
+      "checksums_sha256": {
+        "documents": "0398425375681778245d13dbfdc4aeced38933a34451a9890a18f902b235434b",
+        "queries": "54ab63ced6aefffcea06e9485d0b474dba66e148af0f4c234050ddfc5552a491",
+        "qrels": "fba5fd0c1719aa7647129aecedc88048f55a50d5deb664c8581411ecd7021032"
+      },
+      "num_documents": 64183,
+      "num_queries": 597,
+      "num_qrels": 639
+    }
+  },
+  "runs": {
+    "cranfield:E1": {
+      "status": "completed",
+      "corpus_fingerprint": "544de577fbadf57235209a3e34af013fa69c59ae4ad596d7b3a4ec06676b67ae",
+      "ranking_file": "rankings/cranfield/E1.jsonl",
+      "latency": {
+        "num_queries": 225,
+        "warmup_runs": 1,
+        "measured_runs": 3,
+        "mean_ms": 0.23171957029801518,
+        "median_ms": 0.23154166774475016,
+        "p95_ms": 0.24164139952821034,
+        "min_ms": 0.22015266707361056,
+        "max_ms": 0.2526806662596452,
+        "total_measured_sec": 0.15649862499776646
+      },
+      "summary_row": {
+        "dataset": "cranfield",
+        "experiment_id": "E1",
+        "term_strategy": "T1",
+        "index_type": "II",
+        "ranker": "tfidf",
+        "num_queries_total": 225,
+        "num_queries_evaluated": 225,
+        "map_at_100": 0.288186,
+        "macro_precision": 0.050444,
+        "macro_recall": 0.743399,
+        "macro_f1": 0.091734,
+        "mrr_at_100": 0.526777,
+        "ndcg_at_10": 0.293514,
+        "p_at_10": 0.231111,
+        "r_at_10": 0.384284,
+        "zero_hit_queries": 0,
+        "latency_mean_ms": 0.2317,
+        "latency_median_ms": 0.2315,
+        "latency_p95_ms": 0.2416,
+        "rss_mb": 225.56,
+        "status": "completed"
+      }
+    },
+    "cranfield:E2": {
+      "status": "completed",
+      "corpus_fingerprint": "544de577fbadf57235209a3e34af013fa69c59ae4ad596d7b3a4ec06676b67ae",
+      "ranking_file": "rankings/cranfield/E2.jsonl",
+      "latency": {
+        "num_queries": 225,
+        "warmup_runs": 1,
+        "measured_runs": 3,
+        "mean_ms": 0.06512456587019928,
+        "median_ms": 0.0651386690151412,
+        "p95_ms": 0.07178579932466769,
+        "min_ms": 0.056138667180979006,
+        "max_ms": 0.08276399967144243,
+        "total_measured_sec": 0.044001041002047714
+      },
+      "summary_row": {
+        "dataset": "cranfield",
+        "experiment_id": "E2",
+        "term_strategy": "T1",
+        "index_type": "II",
+        "ranker": "bm25",
+        "num_queries_total": 225,
+        "num_queries_evaluated": 225,
+        "map_at_100": 0.30043,
+        "macro_precision": 0.050133,
+        "macro_recall": 0.744118,
+        "macro_f1": 0.09126,
+        "mrr_at_100": 0.540948,
+        "ndcg_at_10": 0.305756,
+        "p_at_10": 0.235556,
+        "r_at_10": 0.396022,
+        "zero_hit_queries": 0,
+        "latency_mean_ms": 0.0651,
+        "latency_median_ms": 0.0651,
+        "latency_p95_ms": 0.0718,
+        "rss_mb": 230.42,
+        "status": "completed"
+      }
+    },
+    "cranfield:E3": {
+      "status": "completed",
+      "corpus_fingerprint": "544de577fbadf57235209a3e34af013fa69c59ae4ad596d7b3a4ec06676b67ae",
+      "ranking_file": "rankings/cranfield/E3.jsonl",
+      "latency": {
+        "num_queries": 225,
+        "warmup_runs": 1,
+        "measured_runs": 3,
+        "mean_ms": 0.23154877927111187,
+        "median_ms": 0.23111133365697847,
+        "p95_ms": 0.24236686682949463,
+        "min_ms": 0.21665300058278567,
+        "max_ms": 0.2510413335888491,
+        "total_measured_sec": 0.15637612499995157
+      },
+      "summary_row": {
+        "dataset": "cranfield",
+        "experiment_id": "E3",
+        "term_strategy": "T2",
+        "index_type": "II",
+        "ranker": "tfidf",
+        "num_queries_total": 225,
+        "num_queries_evaluated": 225,
+        "map_at_100": 0.287891,
+        "macro_precision": 0.0504,
+        "macro_recall": 0.742292,
+        "macro_f1": 0.091657,
+        "mrr_at_100": 0.525519,
+        "ndcg_at_10": 0.293227,
+        "p_at_10": 0.228889,
+        "r_at_10": 0.387245,
+        "zero_hit_queries": 0,
+        "latency_mean_ms": 0.2315,
+        "latency_median_ms": 0.2311,
+        "latency_p95_ms": 0.2424,
+        "rss_mb": 232.72,
+        "status": "completed"
+      }
+    },
+    "cranfield:E4": {
+      "status": "completed",
+      "corpus_fingerprint": "544de577fbadf57235209a3e34af013fa69c59ae4ad596d7b3a4ec06676b67ae",
+      "ranking_file": "rankings/cranfield/E4.jsonl",
+      "latency": {
+        "num_queries": 225,
+        "warmup_runs": 1,
+        "measured_runs": 3,
+        "mean_ms": 0.06604181783148778,
+        "median_ms": 0.06579166559580092,
+        "p95_ms": 0.07247773392009547,
+        "min_ms": 0.056097001409701384,
+        "max_ms": 0.08619399886811152,
+        "total_measured_sec": 0.04462408300241805
+      },
+      "summary_row": {
+        "dataset": "cranfield",
+        "experiment_id": "E4",
+        "term_strategy": "T2",
+        "index_type": "II",
+        "ranker": "bm25",
+        "num_queries_total": 225,
+        "num_queries_evaluated": 225,
+        "map_at_100": 0.301329,
+        "macro_precision": 0.050178,
+        "macro_recall": 0.745,
+        "macro_f1": 0.091346,
+        "mrr_at_100": 0.545838,
+        "ndcg_at_10": 0.305654,
+        "p_at_10": 0.236444,
+        "r_at_10": 0.397151,
+        "zero_hit_queries": 0,
+        "latency_mean_ms": 0.066,
+        "latency_median_ms": 0.0658,
+        "latency_p95_ms": 0.0725,
+        "rss_mb": 234.28,
+        "status": "completed"
+      }
+    },
+    "cranfield:E5": {
+      "status": "completed",
+      "corpus_fingerprint": "544de577fbadf57235209a3e34af013fa69c59ae4ad596d7b3a4ec06676b67ae",
+      "ranking_file": "rankings/cranfield/E5.jsonl",
+      "latency": {
+        "num_queries": 225,
+        "warmup_runs": 1,
+        "measured_runs": 3,
+        "mean_ms": 0.23009476438919257,
+        "median_ms": 0.22902800143735172,
+        "p95_ms": 0.24048633422353305,
+        "min_ms": 0.21531966679807132,
+        "max_ms": 0.24848633377890414,
+        "total_measured_sec": 0.15539454099780414
+      },
+      "summary_row": {
+        "dataset": "cranfield",
+        "experiment_id": "E5",
+        "term_strategy": "T1",
+        "index_type": "PII",
+        "ranker": "tfidf",
+        "num_queries_total": 225,
+        "num_queries_evaluated": 225,
+        "map_at_100": 0.288186,
+        "macro_precision": 0.050444,
+        "macro_recall": 0.743399,
+        "macro_f1": 0.091734,
+        "mrr_at_100": 0.526777,
+        "ndcg_at_10": 0.293514,
+        "p_at_10": 0.231111,
+        "r_at_10": 0.384284,
+        "zero_hit_queries": 0,
+        "latency_mean_ms": 0.2301,
+        "latency_median_ms": 0.229,
+        "latency_p95_ms": 0.2405,
+        "rss_mb": 246.28,
+        "status": "completed"
+      }
+    },
+    "cranfield:E6": {
+      "status": "completed",
+      "corpus_fingerprint": "544de577fbadf57235209a3e34af013fa69c59ae4ad596d7b3a4ec06676b67ae",
+      "ranking_file": "rankings/cranfield/E6.jsonl",
+      "latency": {
+        "num_queries": 225,
+        "warmup_runs": 1,
+        "measured_runs": 3,
+        "mean_ms": 0.06524074238431812,
+        "median_ms": 0.06555533400387503,
+        "p95_ms": 0.07097219956146242,
+        "min_ms": 0.0558333316196998,
+        "max_ms": 0.07704133410394813,
+        "total_measured_sec": 0.044079082999815
+      },
+      "summary_row": {
+        "dataset": "cranfield",
+        "experiment_id": "E6",
+        "term_strategy": "T1",
+        "index_type": "PII",
+        "ranker": "bm25",
+        "num_queries_total": 225,
+        "num_queries_evaluated": 225,
+        "map_at_100": 0.30043,
+        "macro_precision": 0.050133,
+        "macro_recall": 0.744118,
+        "macro_f1": 0.09126,
+        "mrr_at_100": 0.540948,
+        "ndcg_at_10": 0.305756,
+        "p_at_10": 0.235556,
+        "r_at_10": 0.396022,
+        "zero_hit_queries": 0,
+        "latency_mean_ms": 0.0652,
+        "latency_median_ms": 0.0656,
+        "latency_p95_ms": 0.071,
+        "rss_mb": 249.52,
+        "status": "completed"
+      }
+    },
+    "cranfield:E7": {
+      "status": "completed",
+      "corpus_fingerprint": "544de577fbadf57235209a3e34af013fa69c59ae4ad596d7b3a4ec06676b67ae",
+      "ranking_file": "rankings/cranfield/E7.jsonl",
+      "latency": {
+        "num_queries": 225,
+        "warmup_runs": 1,
+        "measured_runs": 3,
+        "mean_ms": 0.23209229484092686,
+        "median_ms": 0.23158366578475884,
+        "p95_ms": 0.2426113341546928,
+        "min_ms": 0.21676366668543778,
+        "max_ms": 0.2563056659710128,
+        "total_measured_sec": 0.15674804199807113
+      },
+      "summary_row": {
+        "dataset": "cranfield",
+        "experiment_id": "E7",
+        "term_strategy": "T2",
+        "index_type": "PII",
+        "ranker": "tfidf",
+        "num_queries_total": 225,
+        "num_queries_evaluated": 225,
+        "map_at_100": 0.287891,
+        "macro_precision": 0.0504,
+        "macro_recall": 0.742292,
+        "macro_f1": 0.091657,
+        "mrr_at_100": 0.525519,
+        "ndcg_at_10": 0.293227,
+        "p_at_10": 0.228889,
+        "r_at_10": 0.387245,
+        "zero_hit_queries": 0,
+        "latency_mean_ms": 0.2321,
+        "latency_median_ms": 0.2316,
+        "latency_p95_ms": 0.2426,
+        "rss_mb": 255.92,
+        "status": "completed"
+      }
+    },
+    "cranfield:E8": {
+      "status": "completed",
+      "corpus_fingerprint": "544de577fbadf57235209a3e34af013fa69c59ae4ad596d7b3a4ec06676b67ae",
+      "ranking_file": "rankings/cranfield/E8.jsonl",
+      "latency": {
+        "num_queries": 225,
+        "warmup_runs": 1,
+        "measured_runs": 3,
+        "mean_ms": 0.06538996435766523,
+        "median_ms": 0.06545833214962234,
+        "p95_ms": 0.07209426742823175,
+        "min_ms": 0.05549966590479016,
+        "max_ms": 0.07944433309603482,
+        "total_measured_sec": 0.04417933299919241
+      },
+      "summary_row": {
+        "dataset": "cranfield",
+        "experiment_id": "E8",
+        "term_strategy": "T2",
+        "index_type": "PII",
+        "ranker": "bm25",
+        "num_queries_total": 225,
+        "num_queries_evaluated": 225,
+        "map_at_100": 0.301329,
+        "macro_precision": 0.050178,
+        "macro_recall": 0.745,
+        "macro_f1": 0.091346,
+        "mrr_at_100": 0.545838,
+        "ndcg_at_10": 0.305654,
+        "p_at_10": 0.236444,
+        "r_at_10": 0.397151,
+        "zero_hit_queries": 0,
+        "latency_mean_ms": 0.0654,
+        "latency_median_ms": 0.0655,
+        "latency_p95_ms": 0.0721,
+        "rss_mb": 256.16,
+        "status": "completed"
+      }
+    },
+    "litsearch:E1": {
+      "status": "completed",
+      "corpus_fingerprint": "0398425375681778245d13dbfdc4aeced38933a34451a9890a18f902b235434b",
+      "ranking_file": "rankings/litsearch/E1.jsonl",
+      "latency": {
+        "num_queries": 597,
+        "warmup_runs": 1,
+        "measured_runs": 3,
+        "mean_ms": 0.6815960798349023,
+        "median_ms": 0.6872363337606657,
+        "p95_ms": 0.8306193332828116,
+        "min_ms": 0.39840300087234937,
+        "max_ms": 0.9609863336663693,
+        "total_measured_sec": 1.2210162500014121
+      },
+      "summary_row": {
+        "dataset": "litsearch",
+        "experiment_id": "E1",
+        "term_strategy": "T1",
+        "index_type": "II",
+        "ranker": "tfidf",
+        "num_queries_total": 597,
+        "num_queries_evaluated": 597,
+        "map_at_100": 0.249944,
+        "macro_precision": 0.007136,
+        "macro_recall": 0.672753,
+        "macro_f1": 0.01411,
+        "mrr_at_100": 0.257371,
+        "ndcg_at_10": 0.272995,
+        "p_at_10": 0.040201,
+        "r_at_10": 0.380625,
+        "zero_hit_queries": 0,
+        "latency_mean_ms": 0.6816,
+        "latency_median_ms": 0.6872,
+        "latency_p95_ms": 0.8306,
+        "rss_mb": 894.03,
+        "status": "completed"
+      }
+    },
+    "litsearch:E2": {
+      "status": "completed",
+      "corpus_fingerprint": "0398425375681778245d13dbfdc4aeced38933a34451a9890a18f902b235434b",
+      "ranking_file": "rankings/litsearch/E2.jsonl",
+      "latency": {
+        "num_queries": 597,
+        "warmup_runs": 1,
+        "measured_runs": 3,
+        "mean_ms": 0.46884858853894523,
+        "median_ms": 0.4699583344821197,
+        "p95_ms": 0.6329664671890592,
+        "min_ms": 0.17045833374140784,
+        "max_ms": 0.75062500036438,
+        "total_measured_sec": 0.8398962499995832
+      },
+      "summary_row": {
+        "dataset": "litsearch",
+        "experiment_id": "E2",
+        "term_strategy": "T1",
+        "index_type": "II",
+        "ranker": "bm25",
+        "num_queries_total": 597,
+        "num_queries_evaluated": 597,
+        "map_at_100": 0.386582,
+        "macro_precision": 0.008224,
+        "macro_recall": 0.780514,
+        "macro_f1": 0.016266,
+        "mrr_at_100": 0.392524,
+        "ndcg_at_10": 0.422323,
+        "p_at_10": 0.057956,
+        "r_at_10": 0.556226,
+        "zero_hit_queries": 0,
+        "latency_mean_ms": 0.4688,
+        "latency_median_ms": 0.47,
+        "latency_p95_ms": 0.633,
+        "rss_mb": 1001.25,
+        "status": "completed"
+      }
+    },
+    "litsearch:E3": {
+      "status": "completed",
+      "corpus_fingerprint": "0398425375681778245d13dbfdc4aeced38933a34451a9890a18f902b235434b",
+      "ranking_file": "rankings/litsearch/E3.jsonl",
+      "latency": {
+        "num_queries": 597,
+        "warmup_runs": 1,
+        "measured_runs": 3,
+        "mean_ms": 0.66845644390043,
+        "median_ms": 0.6794030002007881,
+        "p95_ms": 0.8280194003115562,
+        "min_ms": 0.3774586657527834,
+        "max_ms": 0.9998473324230872,
+        "total_measured_sec": 1.1974815419998777
+      },
+      "summary_row": {
+        "dataset": "litsearch",
+        "experiment_id": "E3",
+        "term_strategy": "T2",
+        "index_type": "II",
+        "ranker": "tfidf",
+        "num_queries_total": 597,
+        "num_queries_evaluated": 597,
+        "map_at_100": 0.259251,
+        "macro_precision": 0.007387,
+        "macro_recall": 0.697041,
+        "macro_f1": 0.014608,
+        "mrr_at_100": 0.266662,
+        "ndcg_at_10": 0.284755,
+        "p_at_10": 0.042044,
+        "r_at_10": 0.399051,
+        "zero_hit_queries": 0,
+        "latency_mean_ms": 0.6685,
+        "latency_median_ms": 0.6794,
+        "latency_p95_ms": 0.828,
+        "rss_mb": 934.73,
+        "status": "completed"
+      }
+    },
+    "litsearch:E4": {
+      "status": "completed",
+      "corpus_fingerprint": "0398425375681778245d13dbfdc4aeced38933a34451a9890a18f902b235434b",
+      "ranking_file": "rankings/litsearch/E4.jsonl",
+      "latency": {
+        "num_queries": 597,
+        "warmup_runs": 1,
+        "measured_runs": 3,
+        "mean_ms": 0.4715116498902796,
+        "median_ms": 0.47479166702639003,
+        "p95_ms": 0.6389137328369543,
+        "min_ms": 0.17163899853282297,
+        "max_ms": 0.7596389999283323,
+        "total_measured_sec": 0.8446415830003389
+      },
+      "summary_row": {
+        "dataset": "litsearch",
+        "experiment_id": "E4",
+        "term_strategy": "T2",
+        "index_type": "II",
+        "ranker": "bm25",
+        "num_queries_total": 597,
+        "num_queries_evaluated": 597,
+        "map_at_100": 0.387936,
+        "macro_precision": 0.008224,
+        "macro_recall": 0.780514,
+        "macro_f1": 0.016266,
+        "mrr_at_100": 0.39393,
+        "ndcg_at_10": 0.423091,
+        "p_at_10": 0.057789,
+        "r_at_10": 0.555388,
+        "zero_hit_queries": 0,
+        "latency_mean_ms": 0.4715,
+        "latency_median_ms": 0.4748,
+        "latency_p95_ms": 0.6389,
+        "rss_mb": 1076.3,
+        "status": "completed"
+      }
+    },
+    "litsearch:E5": {
+      "status": "completed",
+      "corpus_fingerprint": "0398425375681778245d13dbfdc4aeced38933a34451a9890a18f902b235434b",
+      "ranking_file": "rankings/litsearch/E5.jsonl",
+      "latency": {
+        "num_queries": 597,
+        "warmup_runs": 1,
+        "measured_runs": 3,
+        "mean_ms": 0.6911980351787733,
+        "median_ms": 0.6949719997161689,
+        "p95_ms": 0.8479639337262292,
+        "min_ms": 0.4019026661505147,
+        "max_ms": 0.9866390003783939,
+        "total_measured_sec": 1.2382167920004576
+      },
+      "summary_row": {
+        "dataset": "litsearch",
+        "experiment_id": "E5",
+        "term_strategy": "T1",
+        "index_type": "PII",
+        "ranker": "tfidf",
+        "num_queries_total": 597,
+        "num_queries_evaluated": 597,
+        "map_at_100": 0.249944,
+        "macro_precision": 0.007136,
+        "macro_recall": 0.672753,
+        "macro_f1": 0.01411,
+        "mrr_at_100": 0.257371,
+        "ndcg_at_10": 0.272995,
+        "p_at_10": 0.040201,
+        "r_at_10": 0.380625,
+        "zero_hit_queries": 0,
+        "latency_mean_ms": 0.6912,
+        "latency_median_ms": 0.695,
+        "latency_p95_ms": 0.848,
+        "rss_mb": 1426.56,
+        "status": "completed"
+      }
+    },
+    "litsearch:E6": {
+      "status": "completed",
+      "corpus_fingerprint": "0398425375681778245d13dbfdc4aeced38933a34451a9890a18f902b235434b",
+      "ranking_file": "rankings/litsearch/E6.jsonl",
+      "latency": {
+        "num_queries": 597,
+        "warmup_runs": 1,
+        "measured_runs": 3,
+        "mean_ms": 0.47602637800065184,
+        "median_ms": 0.47909700151649304,
+        "p95_ms": 0.6409946006897371,
+        "min_ms": 0.1698750008169251,
+        "max_ms": 0.7660276654254025,
+        "total_measured_sec": 0.8527529999992112
+      },
+      "summary_row": {
+        "dataset": "litsearch",
+        "experiment_id": "E6",
+        "term_strategy": "T1",
+        "index_type": "PII",
+        "ranker": "bm25",
+        "num_queries_total": 597,
+        "num_queries_evaluated": 597,
+        "map_at_100": 0.386582,
+        "macro_precision": 0.008224,
+        "macro_recall": 0.780514,
+        "macro_f1": 0.016266,
+        "mrr_at_100": 0.392524,
+        "ndcg_at_10": 0.422323,
+        "p_at_10": 0.057956,
+        "r_at_10": 0.556226,
+        "zero_hit_queries": 0,
+        "latency_mean_ms": 0.476,
+        "latency_median_ms": 0.4791,
+        "latency_p95_ms": 0.641,
+        "rss_mb": 1431.25,
+        "status": "completed"
+      }
+    },
+    "litsearch:E7": {
+      "status": "completed",
+      "corpus_fingerprint": "0398425375681778245d13dbfdc4aeced38933a34451a9890a18f902b235434b",
+      "ranking_file": "rankings/litsearch/E7.jsonl",
+      "latency": {
+        "num_queries": 597,
+        "warmup_runs": 1,
+        "measured_runs": 3,
+        "mean_ms": 0.6762301362549623,
+        "median_ms": 0.6868056661915034,
+        "p95_ms": 0.8404444000916553,
+        "min_ms": 0.38672200147023733,
+        "max_ms": 1.0241116675994515,
+        "total_measured_sec": 1.2113999590001185
+      },
+      "summary_row": {
+        "dataset": "litsearch",
+        "experiment_id": "E7",
+        "term_strategy": "T2",
+        "index_type": "PII",
+        "ranker": "tfidf",
+        "num_queries_total": 597,
+        "num_queries_evaluated": 597,
+        "map_at_100": 0.259251,
+        "macro_precision": 0.007387,
+        "macro_recall": 0.697041,
+        "macro_f1": 0.014608,
+        "mrr_at_100": 0.266662,
+        "ndcg_at_10": 0.284755,
+        "p_at_10": 0.042044,
+        "r_at_10": 0.399051,
+        "zero_hit_queries": 0,
+        "latency_mean_ms": 0.6762,
+        "latency_median_ms": 0.6868,
+        "latency_p95_ms": 0.8404,
+        "rss_mb": 1314.44,
+        "status": "completed"
+      }
+    },
+    "litsearch:E8": {
+      "status": "completed",
+      "corpus_fingerprint": "0398425375681778245d13dbfdc4aeced38933a34451a9890a18f902b235434b",
+      "ranking_file": "rankings/litsearch/E8.jsonl",
+      "latency": {
+        "num_queries": 597,
+        "warmup_runs": 1,
+        "measured_runs": 3,
+        "mean_ms": 0.4918359302399401,
+        "median_ms": 0.4967640003693911,
+        "p95_ms": 0.6613889340466508,
+        "min_ms": 0.18062499899921627,
+        "max_ms": 0.8002640000389268,
+        "total_measured_sec": 0.8810958330032008
+      },
+      "summary_row": {
+        "dataset": "litsearch",
+        "experiment_id": "E8",
+        "term_strategy": "T2",
+        "index_type": "PII",
+        "ranker": "bm25",
+        "num_queries_total": 597,
+        "num_queries_evaluated": 597,
+        "map_at_100": 0.387936,
+        "macro_precision": 0.008224,
+        "macro_recall": 0.780514,
+        "macro_f1": 0.016266,
+        "mrr_at_100": 0.39393,
+        "ndcg_at_10": 0.423091,
+        "p_at_10": 0.057789,
+        "r_at_10": 0.555388,
+        "zero_hit_queries": 0,
+        "latency_mean_ms": 0.4918,
+        "latency_median_ms": 0.4968,
+        "latency_p95_ms": 0.6614,
+        "rss_mb": 1455.95,
+        "status": "completed"
+      }
+    }
+  },
+  "baselines": {
+    "cranfield:B0_AND_T1": {
+      "dataset": "cranfield",
+      "baseline_id": "B0_AND_T1",
+      "term_strategy": "T1",
+      "index_type": "II",
+      "ranker": "boolean_AND",
+      "num_queries_evaluated": 225,
+      "map_at_100": 0.0,
+      "macro_precision": 0.0,
+      "macro_recall": 0.0,
+      "macro_f1": 0.0,
+      "mrr_at_100": 0.0,
+      "ndcg_at_10": 0.0,
+      "p_at_10": 0.0,
+      "r_at_10": 0.0,
+      "zero_hit_queries": 225,
+      "latency_mean_ms": 0.0138
+    },
+    "cranfield:B0_OR_T1": {
+      "dataset": "cranfield",
+      "baseline_id": "B0_OR_T1",
+      "term_strategy": "T1",
+      "index_type": "II",
+      "ranker": "boolean_OR",
+      "num_queries_evaluated": 225,
+      "map_at_100": 0.011859,
+      "macro_precision": 0.009022,
+      "macro_recall": 0.136686,
+      "macro_f1": 0.016412,
+      "mrr_at_100": 0.015901,
+      "ndcg_at_10": 0.00468,
+      "p_at_10": 0.007556,
+      "r_at_10": 0.008689,
+      "zero_hit_queries": 0,
+      "latency_mean_ms": 0.2771
+    },
+    "cranfield:B0_AND_T2": {
+      "dataset": "cranfield",
+      "baseline_id": "B0_AND_T2",
+      "term_strategy": "T2",
+      "index_type": "II",
+      "ranker": "boolean_AND",
+      "num_queries_evaluated": 225,
+      "map_at_100": 0.0,
+      "macro_precision": 0.0,
+      "macro_recall": 0.0,
+      "macro_f1": 0.0,
+      "mrr_at_100": 0.0,
+      "ndcg_at_10": 0.0,
+      "p_at_10": 0.0,
+      "r_at_10": 0.0,
+      "zero_hit_queries": 225,
+      "latency_mean_ms": 0.0139
+    },
+    "cranfield:B0_OR_T2": {
+      "dataset": "cranfield",
+      "baseline_id": "B0_OR_T2",
+      "term_strategy": "T2",
+      "index_type": "II",
+      "ranker": "boolean_OR",
+      "num_queries_evaluated": 225,
+      "map_at_100": 0.011859,
+      "macro_precision": 0.009022,
+      "macro_recall": 0.136686,
+      "macro_f1": 0.016412,
+      "mrr_at_100": 0.015901,
+      "ndcg_at_10": 0.00468,
+      "p_at_10": 0.007556,
+      "r_at_10": 0.008689,
+      "zero_hit_queries": 0,
+      "latency_mean_ms": 0.2652
+    },
+    "litsearch:B0_AND_T1": {
+      "dataset": "litsearch",
+      "baseline_id": "B0_AND_T1",
+      "term_strategy": "T1",
+      "index_type": "II",
+      "ranker": "boolean_AND",
+      "num_queries_evaluated": 597,
+      "map_at_100": 0.0,
+      "macro_precision": 0.0,
+      "macro_recall": 0.0,
+      "macro_f1": 0.0,
+      "mrr_at_100": 0.0,
+      "ndcg_at_10": 0.0,
+      "p_at_10": 0.0,
+      "r_at_10": 0.0,
+      "zero_hit_queries": 597,
+      "latency_mean_ms": 0.0149
+    },
+    "litsearch:B0_OR_T1": {
+      "dataset": "litsearch",
+      "baseline_id": "B0_OR_T1",
+      "term_strategy": "T1",
+      "index_type": "II",
+      "ranker": "boolean_OR",
+      "num_queries_evaluated": 597,
+      "map_at_100": 0.0,
+      "macro_precision": 0.0,
+      "macro_recall": 0.0,
+      "macro_f1": 0.0,
+      "mrr_at_100": 0.0,
+      "ndcg_at_10": 0.0,
+      "p_at_10": 0.0,
+      "r_at_10": 0.0,
+      "zero_hit_queries": 0,
+      "latency_mean_ms": 17.5959
+    },
+    "litsearch:B0_AND_T2": {
+      "dataset": "litsearch",
+      "baseline_id": "B0_AND_T2",
+      "term_strategy": "T2",
+      "index_type": "II",
+      "ranker": "boolean_AND",
+      "num_queries_evaluated": 597,
+      "map_at_100": 0.0,
+      "macro_precision": 0.0,
+      "macro_recall": 0.0,
+      "macro_f1": 0.0,
+      "mrr_at_100": 0.0,
+      "ndcg_at_10": 0.0,
+      "p_at_10": 0.0,
+      "r_at_10": 0.0,
+      "zero_hit_queries": 597,
+      "latency_mean_ms": 0.0148
+    },
+    "litsearch:B0_OR_T2": {
+      "dataset": "litsearch",
+      "baseline_id": "B0_OR_T2",
+      "term_strategy": "T2",
+      "index_type": "II",
+      "ranker": "boolean_OR",
+      "num_queries_evaluated": 597,
+      "map_at_100": 0.0,
+      "macro_precision": 0.0,
+      "macro_recall": 0.0,
+      "macro_f1": 0.0,
+      "mrr_at_100": 0.0,
+      "ndcg_at_10": 0.0,
+      "p_at_10": 0.0,
+      "r_at_10": 0.0,
+      "zero_hit_queries": 0,
+      "latency_mean_ms": 17.7485
+    }
+  },
+  "equivalence_checks": {
+    "cranfield": {
+      "E1_vs_E5": {
+        "id_mismatches": 0,
+        "max_score_diff": 0.0,
+        "equivalent": true
+      },
+      "E2_vs_E6": {
+        "id_mismatches": 0,
+        "max_score_diff": 0.0,
+        "equivalent": true
+      },
+      "E3_vs_E7": {
+        "id_mismatches": 0,
+        "max_score_diff": 0.0,
+        "equivalent": true
+      },
+      "E4_vs_E8": {
+        "id_mismatches": 0,
+        "max_score_diff": 0.0,
+        "equivalent": true
+      }
+    },
+    "litsearch": {
+      "E1_vs_E5": {
+        "id_mismatches": 0,
+        "max_score_diff": 0.0,
+        "equivalent": true
+      },
+      "E2_vs_E6": {
+        "id_mismatches": 0,
+        "max_score_diff": 0.0,
+        "equivalent": true
+      },
+      "E3_vs_E7": {
+        "id_mismatches": 0,
+        "max_score_diff": 0.0,
+        "equivalent": true
+      },
+      "E4_vs_E8": {
+        "id_mismatches": 0,
+        "max_score_diff": 0.0,
+        "equivalent": true
+      }
+    }
+  }
+}

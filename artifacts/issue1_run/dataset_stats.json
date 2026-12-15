@@ -1,0 +1,24 @@
+{
+  "cranfield": {
+    "num_documents": 1400,
+    "num_queries": 225,
+    "num_qrels": 1837,
+    "mean_raw_words": 164.1,
+    "relevance_distribution": {
+      "-1": 225,
+      "1": 128,
+      "2": 387,
+      "3": 734,
+      "4": 363
+    }
+  },
+  "litsearch": {
+    "num_documents": 64183,
+    "num_queries": 597,
+    "num_qrels": 639,
+    "mean_raw_words": 179.55,
+    "relevance_distribution": {
+      "1": 639
+    }
+  }
+}

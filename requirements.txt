@@ -1,55 +1,14 @@
-# =========================
-# Core
-# =========================
-numpy
-pandas
-python-dotenv
-pydantic
-pydantic-settings
-PyYAML
-tqdm
-
-# =========================
-# Information Retrieval
-# =========================
-rank-bm25
-scikit-learn
-sentence-transformers
-faiss-cpu
-
-# =========================
-# NLP & LLM
-# =========================
-transformers
-torch
-google-genai
-
-# =========================
-# Document Ingestion
-# =========================
-requests
-httpx
-beautifulsoup4
-feedparser
-pymupdf
-pymupdf4llm
-
-# =========================
-# Backend
-# =========================
-fastapi
-uvicorn[standard]
-python-multipart
-
-# =========================
-# Evaluation
-# =========================
-ranx
-ragas
-
-# =========================
-# Development & Testing
-# =========================
-pytest
-pytest-cov
-ruff
+datasets>=2.20.0,<4.0.0
+ir-datasets>=0.5.9
+nltk>=3.9.1
+numpy>=1.26.4
+pandas>=2.2.2
+pyyaml>=6.0.2
+matplotlib>=3.9.0
+streamlit>=1.38.0
+psutil>=6.0.0
+pyarrow>=17.0.0
+scipy>=1.13.0
+scikit-learn>=1.5.1
+ir-measures>=0.4.0
+pytest>=8.3.2

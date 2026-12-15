@@ -1,53 +1,65 @@
-project:
-  name: ResearchLens
-  version: 0.1.0
-  environment: development
+# ResearchLens Configuration
 
-data:
-  source:
-    - arxiv
-    - openalex
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  evaluation_dir: data/evaluation
+  indexes_dir: indexes
+  artifacts_dir: artifacts
 
-  max_papers: 3000
+datasets:
+  cranfield:
+    source: ir_datasets
+    dataset_id: cranfield
+    # Binary relevance rule documented after inspecting actual qrels
+    relevance_threshold: 0 # rel > 0 after mapping (see methodology.md)
+  litsearch:
+    source: huggingface
+    dataset_id: princeton-nlp/LitSearch
+    revision: 9573fb284a1026c998df47024b888a163f0f0e25
+    corpus_config: corpus_clean
+    query_config: query
+    split: full
+    relevance_threshold: 0
 
-  paths:
-    raw: data/raw
-    processed: data/processed
-    evaluation: data/evaluation
+preprocessing:
+  tokenizer_pattern: "[a-z0-9]+"
+  lowercase: true
+  stopword_source: nltk_english
+  stemmer: porter
+  field_boundary_gap: 1
+  term_strategies:
+    T1:
+      use_stopwords: true
+      use_stemming: true
+      min_df: 1
+      max_df_ratio: 1.0
+    T2:
+      use_stopwords: true
+      use_stemming: true
+      min_df: 2
+      max_df_ratio: 0.95
+
+indexing:
+  schema_version: "2.0"
+  index_types:
+    - II
+    - PII
 
 retrieval:
-  default_method: hybrid
-
-  top_k:
-    bm25: 50
-    dense: 50
-    reranker: 10
-
-  hybrid:
-    fusion_method: rrf
-    rrf_k: 60
-
-embedding:
-  model_name: BAAI/bge-base-en-v1.5
-  batch_size: 16
-
-reranker:
-  model_name: BAAI/bge-reranker-v2-m3
-
-llm:
-  provider: gemini
-  temperature: 0.1
-  max_output_tokens: 2048
+  top_k: 100
+  tfidf:
+    tf_mode: raw
+    idf_formula: "ln((N+1)/(df+1))+1"
+    normalize_docs: true
+    normalize_query: true
+  bm25:
+    k1: 1.2
+    b: 0.75
+    unique_query_terms: true
 
 evaluation:
-  retrieval_metrics:
-    - precision
-    - recall
-    - mrr
-    - ndcg
-
-  rag_metrics:
-    - faithfulness
-    - answer_relevance
-    - citation_precision
-    - claim_support_rate
+  top_k: 100
+  cutoff_at_k: 10
+  latency_warmup_runs: 1
+  latency_measured_runs: 3
