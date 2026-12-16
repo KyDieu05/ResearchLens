@@ -1,0 +1,14 @@
+{
+  "dataset": "litsearch",
+  "docs": 64183,
+  "queries": 597,
+  "qrels": 639,
+  "avg_raw_tokens": 135.4,
+  "avg_t1_tokens": 86.8,
+  "empty_docs_after_t1": 6213,
+  "vocab_before_t1": 114388,
+  "vocab_after_t1": 91445,
+  "vocab_after_t2": 30965,
+  "t2_removed_type_pct": 0.6614,
+  "t2_removed_token_pct": 0.0147
+}

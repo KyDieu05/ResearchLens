@@ -1,0 +1,179 @@
+{
+  "bm25": {
+    "k1": 1.2,
+    "b": 0.75
+  },
+  "score_tolerance": 1e-09,
+  "datasets": {
+    "cranfield": {
+      "documents": 1400,
+      "queries": 225,
+      "qrels": 1837,
+      "configurations": {
+        "E1": {
+          "preprocessing": "T1",
+          "index_type": "II",
+          "index_path": "indexes/cranfield_t1_ii.json",
+          "model": "TF-IDF",
+          "map_at_100": 0.28475601125541344
+        },
+        "E2": {
+          "preprocessing": "T1",
+          "index_type": "II",
+          "index_path": "indexes/cranfield_t1_ii.json",
+          "model": "BM25",
+          "map_at_100": 0.30159901436619735
+        },
+        "E3": {
+          "preprocessing": "T2",
+          "index_type": "II",
+          "index_path": "indexes/cranfield_t2_ii.json",
+          "model": "TF-IDF",
+          "map_at_100": 0.2829509254249612
+        },
+        "E4": {
+          "preprocessing": "T2",
+          "index_type": "II",
+          "index_path": "indexes/cranfield_t2_ii.json",
+          "model": "BM25",
+          "map_at_100": 0.3012307868452533
+        },
+        "E5": {
+          "preprocessing": "T1",
+          "index_type": "PII",
+          "index_path": "indexes/cranfield_t1_pii.json",
+          "model": "TF-IDF",
+          "map_at_100": 0.28475601125541344
+        },
+        "E6": {
+          "preprocessing": "T1",
+          "index_type": "PII",
+          "index_path": "indexes/cranfield_t1_pii.json",
+          "model": "BM25",
+          "map_at_100": 0.30159901436619735
+        },
+        "E7": {
+          "preprocessing": "T2",
+          "index_type": "PII",
+          "index_path": "indexes/cranfield_t2_pii.json",
+          "model": "TF-IDF",
+          "map_at_100": 0.2829509254249612
+        },
+        "E8": {
+          "preprocessing": "T2",
+          "index_type": "PII",
+          "index_path": "indexes/cranfield_t2_pii.json",
+          "model": "BM25",
+          "map_at_100": 0.3012307868452533
+        }
+      },
+      "equivalence": {
+        "E1=E5": {
+          "queries": 225,
+          "ranked_documents_compared": 22500,
+          "max_absolute_score_difference": 0.0
+        },
+        "E2=E6": {
+          "queries": 225,
+          "ranked_documents_compared": 22500,
+          "max_absolute_score_difference": 0.0
+        },
+        "E3=E7": {
+          "queries": 225,
+          "ranked_documents_compared": 22500,
+          "max_absolute_score_difference": 0.0
+        },
+        "E4=E8": {
+          "queries": 225,
+          "ranked_documents_compared": 22500,
+          "max_absolute_score_difference": 0.0
+        }
+      }
+    },
+    "litsearch": {
+      "documents": 64183,
+      "queries": 597,
+      "qrels": 639,
+      "configurations": {
+        "E1": {
+          "preprocessing": "T1",
+          "index_type": "II",
+          "index_path": "indexes/litsearch_t1_ii.json",
+          "model": "TF-IDF",
+          "map_at_100": 0.23688272777038397
+        },
+        "E2": {
+          "preprocessing": "T1",
+          "index_type": "II",
+          "index_path": "indexes/litsearch_t1_ii.json",
+          "model": "BM25",
+          "map_at_100": 0.39358968976037106
+        },
+        "E3": {
+          "preprocessing": "T2",
+          "index_type": "II",
+          "index_path": "indexes/litsearch_t2_ii.json",
+          "model": "TF-IDF",
+          "map_at_100": 0.25423625971167424
+        },
+        "E4": {
+          "preprocessing": "T2",
+          "index_type": "II",
+          "index_path": "indexes/litsearch_t2_ii.json",
+          "model": "BM25",
+          "map_at_100": 0.3914332265480034
+        },
+        "E5": {
+          "preprocessing": "T1",
+          "index_type": "PII",
+          "index_path": "indexes/litsearch_t1_pii.json",
+          "model": "TF-IDF",
+          "map_at_100": 0.23688272777038397
+        },
+        "E6": {
+          "preprocessing": "T1",
+          "index_type": "PII",
+          "index_path": "indexes/litsearch_t1_pii.json",
+          "model": "BM25",
+          "map_at_100": 0.39358968976037106
+        },
+        "E7": {
+          "preprocessing": "T2",
+          "index_type": "PII",
+          "index_path": "indexes/litsearch_t2_pii.json",
+          "model": "TF-IDF",
+          "map_at_100": 0.25423625971167424
+        },
+        "E8": {
+          "preprocessing": "T2",
+          "index_type": "PII",
+          "index_path": "indexes/litsearch_t2_pii.json",
+          "model": "BM25",
+          "map_at_100": 0.3914332265480034
+        }
+      },
+      "equivalence": {
+        "E1=E5": {
+          "queries": 597,
+          "ranked_documents_compared": 59700,
+          "max_absolute_score_difference": 0.0
+        },
+        "E2=E6": {
+          "queries": 597,
+          "ranked_documents_compared": 59700,
+          "max_absolute_score_difference": 0.0
+        },
+        "E3=E7": {
+          "queries": 597,
+          "ranked_documents_compared": 59700,
+          "max_absolute_score_difference": 0.0
+        },
+        "E4=E8": {
+          "queries": 597,
+          "ranked_documents_compared": 59700,
+          "max_absolute_score_difference": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "cranfield": {
+    "docs": 1400, "queries": 225, "qrels": 1837,
+    "avg_raw_tokens": 159.1, "avg_t1_tokens": 92.1,
+    "empty_docs_after_t1": 2,
+    "vocab_before_t1": 7044, "vocab_after_t1": 4292, "vocab_after_t2": 2735,
+    "t2_removed_type_pct": 0.363, "t2_removed_token_pct": 0.0141
+  },
+  "litsearch": {
+    "docs": 64183, "queries": 597, "qrels": 639,
+    "avg_raw_tokens": 135.4, "avg_t1_tokens": 86.8,
+    "empty_docs_after_t1": 6213,
+    "vocab_before_t1": 114388, "vocab_after_t1": 91445, "vocab_after_t2": 30965,
+    "t2_removed_type_pct": 0.661, "t2_removed_token_pct": 0.0147
+  },
+  "index_build_median_of_5": {
+    "cranfield_ii_t1": {"build_s": 0.44, "save_s": 0.64, "size_mb": 1.15, "n_terms": 4292, "avgdl": 92.1},
+    "cranfield_pii_t1": {"build_s": 1.01, "save_s": 1.14, "size_mb": 1.59},
+    "cranfield_ii_t2": {"build_s": 0.53, "save_s": 0.62, "size_mb": 1.09, "n_terms": 2735, "avgdl": 90.8},
+    "cranfield_pii_t2": {"build_s": 1.21, "save_s": 1.03, "size_mb": 1.53},
+    "litsearch_ii_t1": {"build_s": 21.12, "save_s": 26.76, "size_mb": 67.69, "n_terms": 91445, "avgdl": 86.8},
+    "litsearch_pii_t1": {"build_s": 62.86, "save_s": 49.0, "size_mb": 86.64},
+    "litsearch_ii_t2": {"build_s": 24.35, "save_s": 26.9, "size_mb": 64.11, "n_terms": 30965, "avgdl": 85.6},
+    "litsearch_pii_t2": {"build_s": 57.68, "save_s": 45.32, "size_mb": 82.78}
+  },
+  "map_at_100": {
+    "cranfield_T1_tfidf": 0.2848,
+    "cranfield_T1_bm25": 0.3016,
+    "cranfield_T2_tfidf": 0.2830,
+    "cranfield_T2_bm25": 0.3012,
+    "litsearch_T1_tfidf": 0.2369,
+    "litsearch_T1_bm25": 0.3936
+  },
+  "bm25_reference": {"cranfield": 0.302, "litsearch": 0.393},
+  "notes": "BM25 T1 matches references within 0.01. Cranfield T2 bm25 also measured; litsearch T2 pending."
+}

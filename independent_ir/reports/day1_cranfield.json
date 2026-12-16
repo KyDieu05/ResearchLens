@@ -1,0 +1,14 @@
+{
+  "dataset": "cranfield",
+  "docs": 1400,
+  "queries": 225,
+  "qrels": 1837,
+  "avg_raw_tokens": 159.1,
+  "avg_t1_tokens": 92.1,
+  "empty_docs_after_t1": 2,
+  "vocab_before_t1": 7044,
+  "vocab_after_t1": 4292,
+  "vocab_after_t2": 2735,
+  "t2_removed_type_pct": 0.3628,
+  "t2_removed_token_pct": 0.0141
+}

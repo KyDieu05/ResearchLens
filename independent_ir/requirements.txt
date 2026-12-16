@@ -1,0 +1,7 @@
+nltk==3.10.4
+numpy==2.4.6
+datasets==5.2.0
+ir_datasets==0.6.3
+pytest==9.2.0
+pytrec-eval-terrier==0.5.11
+scipy==1.17.1
