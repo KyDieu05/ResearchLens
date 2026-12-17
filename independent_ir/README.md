@@ -101,3 +101,20 @@ Có thể chạy lại kiểm tra LitSearch và in từng fold bằng lệnh sau
 ```powershell
 .\.venv\Scripts\python.exe -m researchlens.tune_bm25 --dataset litsearch
 ```
+
+## Đánh giá Ngày 5–6 (Evaluation Engine & Cranfield)
+
+Bộ đánh giá trong `researchlens/evaluation.py` hỗ trợ đầy đủ `Precision@k`, `Recall@k`, `F1@k`, `AP@100`, `MAP@100`, `MRR@100` và `nDCG@10` (chuẩn TREC linear discount `gain / log2(rank + 1)`, đối chiếu khớp `pytrec_eval`). Query vắng mặt hoặc không có kết quả tính `0.0`; ranking trùng `doc_id` báo `ValueError`.
+
+Chạy đánh giá đầy đủ 8 cấu hình trên 225 queries Cranfield (lưu kết quả tổng hợp và từng query vào [reports/day6_cranfield.json](reports/day6_cranfield.json) và [reports/day6_cranfield.md](reports/day6_cranfield.md)):
+
+```powershell
+.\.venv\Scripts\python.exe -m researchlens.eval_day6_cranfield
+```
+
+| Mã | Cấu hình | MAP@100 | MRR@100 | nDCG@10 (readme) | nDCG@10 (ir_datasets) | P@10 | R@10 | F1@10 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| E1 / E5 | T1 / (II, PII) / TF-IDF | 0.284756 | 0.508754 | 0.353173 | 0.324261 | 0.228889 | 0.392648 | 0.260669 |
+| E2 / E6 | T1 / (II, PII) / BM25 | 0.301599 | 0.544493 | 0.367560 | 0.340321 | 0.234667 | 0.394612 | 0.265910 |
+| E3 / E7 | T2 / (II, PII) / TF-IDF | 0.282951 | 0.508296 | 0.350961 | 0.323742 | 0.229778 | 0.393685 | 0.261152 |
+| E4 / E8 | T2 / (II, PII) / BM25 | 0.301231 | 0.549215 | 0.369202 | 0.339936 | 0.235556 | 0.395847 | 0.266933 |
