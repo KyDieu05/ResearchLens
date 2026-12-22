@@ -118,3 +118,33 @@ Chạy đánh giá đầy đủ 8 cấu hình trên 225 queries Cranfield (lưu 
 | E2 / E6 | T1 / (II, PII) / BM25 | 0.301599 | 0.544493 | 0.367560 | 0.340321 | 0.234667 | 0.394612 | 0.265910 |
 | E3 / E7 | T2 / (II, PII) / TF-IDF | 0.282951 | 0.508296 | 0.350961 | 0.323742 | 0.229778 | 0.393685 | 0.261152 |
 | E4 / E8 | T2 / (II, PII) / BM25 | 0.301231 | 0.549215 | 0.369202 | 0.339936 | 0.235556 | 0.395847 | 0.266933 |
+
+Trên Cranfield, E2/E6 cao nhất theo MAP@100, còn E4/E8 nhỉnh hơn ở MRR@100, nDCG@10 (readme) và P@10. Hai nhóm gần như ngang nhau.
+
+## Đánh giá Ngày 7 (LitSearch)
+
+Chạy 8 cấu hình trên 597 query LitSearch, đối chiếu MAP@100 với ngày 4 và so sánh với kết quả Cranfield của ngày 6. Kết quả lưu vào [reports/day7_litsearch.json](reports/day7_litsearch.json) và [reports/day7_litsearch.md](reports/day7_litsearch.md).
+
+```powershell
+.\.venv\Scripts\python.exe -m researchlens.eval_day7_litsearch
+```
+
+| Mã | Cấu hình | MAP@100 | MRR@100 | nDCG@10 | P@10 | R@10 | F1@10 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| E1 / E5 | T1 / (II, PII) / TF-IDF | 0.236883 | 0.242208 | 0.270228 | 0.042379 | 0.404355 | 0.076343 |
+| E2 / E6 | T1 / (II, PII) / BM25 | 0.393590 | 0.399177 | 0.427523 | 0.058124 | 0.557342 | 0.104822 |
+| E3 / E7 | T2 / (II, PII) / TF-IDF | 0.254236 | 0.259422 | 0.286359 | 0.043719 | 0.416639 | 0.078732 |
+| E4 / E8 | T2 / (II, PII) / BM25 | 0.391433 | 0.396867 | 0.425860 | 0.058124 | 0.557342 | 0.104822 |
+
+- Với T1, BM25 cao hơn TF-IDF 66,2% về MAP@100 trên LitSearch và 5,9% trên Cranfield.
+- P@10 thấp vì mỗi query có rất ít tài liệu liên quan. Mức tối đa có thể đạt là 0.107035.
+
+## Phân tích lỗi Ngày 8
+
+[reports/day8_error_analysis.md](reports/day8_error_analysis.md) phân tích 3 query tốt và 3 query xấu trên mỗi dataset, tác động của T1/T2, khác biệt giữa TF-IDF và BM25, và ví dụ phrase query bằng PII.
+
+Phần nhận xét trong báo cáo được viết riêng, script không tự sinh. Khi chạy lại, dùng `--out` để ghi ra tệp khác và tránh ghi đè.
+
+```powershell
+.\.venv\Scripts\python.exe -m researchlens.error_analysis_day8 --out reports/day8_rerun.md
+```

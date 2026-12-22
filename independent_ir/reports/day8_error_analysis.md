@@ -394,4 +394,4 @@ Tài liệu liên quan (1 bài, hiện tối đa 5):
 |---|---|---:|---:|---:|---|---|
 | 235458429 | TEXT2EVENT: Controllable Sequence-to-Structure Generation for End-to-end Event Extraction | >100 | 40 | 96 | `gener`, `model`, `event`, `extract`, `specif`, `complex` | `could`, `recommend`, `research`, `investig`, `approach`, `focus`, `leverag`, `larg`, `pre`, `train`, `languag`, `reduc`, `templat`, `engin` |
 
-**Nhận xét:** Bài liên quan chỉ khớp 6/20 term và thiếu `templat`, `engin`. Các bài đứng đầu khớp những term này nên được cộng thêm nhiều điểm.
+**Nhận xét:** Bài liên quan chỉ khớp 6/20 term và thiếu `templat`, `engin`. Trong top 5, bốn bài được cộng điểm nhiều nhờ `templat`, hai bài trong đó còn nhờ `engin`.
