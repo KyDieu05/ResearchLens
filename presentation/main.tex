@@ -1,12 +1,18 @@
 % ResearchLens — CS419 Information Retrieval
-% Presentation for the ResearchLens project
+% 25-minute project presentation
 
 \documentclass[aspectratio=169]{beamer}
 \usetheme{Madrid}
 \usecolortheme{default}
 
-% Packages — aligned with presentation/reference/vilexa.tex
+% Packages (ViLeXa template plus amsmath for ranking formulas)
 \usepackage[utf8]{inputenc}
+% Vietnamese glyphs when Overleaf uses its pdfLaTeX default compiler.
+% Tectonic/XeLaTeX continues to use its native Unicode font handling.
+\usepackage{iftex}
+\ifPDFTeX
+    \usepackage[T5]{fontenc}
+\fi
 \usepackage{tikz}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -14,21 +20,12 @@
 \usepackage{array}
 \usepackage{multirow}
 \usepackage{colortbl}
-
-% Math
 \usepackage{amsmath}
 
 % TikZ Libraries
-\usetikzlibrary{
-    shapes.geometric,
-    arrows.meta,
-    positioning,
-    calc,
-    fit,
-    backgrounds
-}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, fit, backgrounds}
 
-% Colors — copied from presentation/reference/vilexa.tex
+% Colors copied from presentation/reference/vilexa.tex
 \definecolor{primary}{RGB}{37, 99, 235}
 \definecolor{secondary}{RGB}{16, 185, 129}
 \definecolor{accent}{RGB}{245, 158, 11}
@@ -36,307 +33,748 @@
 \definecolor{best}{RGB}{34, 197, 94}
 \definecolor{danger}{RGB}{239, 68, 68}
 \definecolor{lightgray}{RGB}{243, 244, 246}
-\colorlet{pale}{lightgray}
-\colorlet{blue}{primary}
-\colorlet{teal}{secondary}
-\colorlet{gold}{accent}
-\colorlet{navy}{dark}
 
-% Remove navigation icons; show slide number (same as ViLeXa)
+% Remove navigation
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{footline}[frame number]
 
-% Local commands
-\newcommand{\src}[1]{\vfill{\tiny\color{gray}Nguồn: #1}}
+% Short source note at the bottom of each slide
+\newcommand{\src}[1]{\par\vfill\noindent\parbox[t]{.92\textwidth}{\tiny\color{gray}Nguồn: #1}}
+\newcommand{\term}[1]{\texttt{#1}}
 
-% Title Information
+% Title Info
 \title[ResearchLens]{\textbf{ResearchLens}}
-\subtitle{Truy xuất tài liệu khoa học}
-\author{Nhóm ResearchLens}
-\institute[UIT]{CS419 — Information Retrieval \\ Trường Đại học Công nghệ Thông tin — ĐHQG-HCM}
+\subtitle{Hệ thống truy xuất tài liệu khoa học}
+\author{Đồ án CS419}
+\institute[UIT]{
+    \includegraphics[height=.7cm]{figures/uit-logo.png}\\[.1cm]
+    Information Retrieval\\
+    Trường Đại học Công nghệ Thông tin — ĐHQG-HCM
+}
+\date{}
+
 \begin{document}
 
-
-% -----------------------------------------------------------------------------
-% SLIDE CONTENT
-% -----------------------------------------------------------------------------
-\setbeamertemplate{footline}{}
-\begin{frame}[plain]\centering\vspace{1.15cm}
-    \begin{beamercolorbox}[wd=.88\paperwidth,ht=1.15cm,dp=.15cm,center,rounded=true]{frametitle}
-        \Large\bfseries ResearchLens\\[-1mm]
-        \small Truy xuất tài liệu khoa học
-\end{beamercolorbox}\par\vspace{.35cm}
-\includegraphics[height=1.05cm]{figures/uit-logo.png}\\[.25cm]
-{\large Đồ án CS419 — Information Retrieval}\\[.2cm]
-{\normalsize Trường Đại học Công nghệ Thông tin — ĐHQG-HCM}\\[.45cm]
-{\small Cranfield + LitSearch \quad | \quad BM25 \quad | \quad TF-IDF \quad | \quad Chỉ mục đảo ngược}
+% ========================================
+% SLIDE 01: TITLE
+% ========================================
+\begin{frame}
+    \titlepage
 \end{frame}
-\setbeamertemplate{footline}[frame number]
-
 
 % ========================================
-% MUC NOI DUNG
+% SECTION 1 — GIỚI THIỆU ĐỒ ÁN
 % ========================================
 \section{Giới thiệu đồ án}
 
+% SLIDE 02: THE SEARCH PROBLEM
+\begin{frame}{Tìm đúng bài báo từ một câu hỏi nghiên cứu}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.55\textwidth}
+            \textbf{Query thật — LitSearch Q100}
+            \vspace{.15cm}
 
-% -----------------------------------------------------------------------------
-% SLIDE CONTENT
-% -----------------------------------------------------------------------------
-\begin{frame}{1. Giới thiệu đồ án | Bài toán và phạm vi}\begin{columns}
-[T]
-\column{.54\textwidth}\large Từ câu hỏi nghiên cứu đến danh sách bài báo phù hợp — nhanh, có thể giải thích.\vspace{.3cm}\begin{itemize}
-\item
-    Chuẩn hóa văn bản và truy vấn thành term\item
-    Lập chỉ mục thưa; truy xuất Boolean, phrase và xếp hạng\item
-    Giải thích điểm theo đóng góp từng term\end{itemize}
-\column{.42\textwidth}\begin{tikzpicture}[node distance=7mm, every node/.style={draw=blue,rounded corners,fill=pale,minimum width=3.0cm,minimum height=8mm,align=center}]\node(a){Câu hỏi nghiên cứu};\node(b)[below=of a]{Tiền xử lý + chọn term};\node(c)[below=of b]{II / PII};\node(d)[below=of c]{BM25 / TF-IDF};\node(e)[below=of d]{Top-k + giải thích};
-    \draw[-{Stealth},thick,teal](a)--(b);
-    \draw[-{Stealth},thick,teal](b)--(c);
-    \draw[-{Stealth},thick,teal](c)--(d);
-    \draw[-{Stealth},thick,teal](d)--(e);\end{tikzpicture}
-\end{columns}\src{docs/methodology.md; docs/implementation\_status.md}\end{frame}
+            \small
+            Are there any recent papers investigating the use of expert and anti-expert models together to guide text generation and mitigate toxic output?
 
+            \vspace{.3cm}
+            \textbf{Ba quyết định của hệ thống}
+            \begin{enumerate}
+                \item Chuẩn hóa query thành term nào?
+                \item Tính điểm và xếp hạng paper ra sao?
+                \item Lưu index thế nào để hỗ trợ keyword và phrase?
+            \end{enumerate}
+        \end{column}
+        \begin{column}{.42\textwidth}
+            \begin{tikzpicture}[
+                doc/.style={draw=dark, rounded corners, align=left, text width=5.2cm,
+                    minimum height=.7cm, inner sep=5pt, font=\scriptsize},
+                arrow/.style={-{Stealth[length=2mm]}, thick, draw=primary}
+            ]
+                \node[doc, fill=best!20, draw=best] (gold) at (0,1.5)
+                    {\textbf{Qrel dương — hạng 1}\\ID 235313967\\DEXPERTS: Decoding-Time Controlled Text Generation with Experts and Anti-Experts};
+                \node[doc, fill=lightgray] (other) at (0,-.25)
+                    {Hai paper kế tiếp trong BM25\\248811664 — Toxic Degeneration\\244117167 — Toxic Language Detection};
+                \draw[arrow] (gold.south) -- ++(0,-.2);
+            \end{tikzpicture}
+            \vspace{.15cm}
 
-
-% -----------------------------------------------------------------------------
-% SLIDE CONTENT
-% -----------------------------------------------------------------------------
-\begin{frame}{1. Giới thiệu đồ án | Ngữ liệu thực nghiệm}\centering\begin{tabular}{lrrrl}\toprule Bộ dữ liệu & Tài liệu & Truy vấn & Qrels & Văn bản lập chỉ mục\\\midrule Cranfield & 1.400 & 225 & 1.837 & Nội dung .W; grade 1–4\\LitSearch & 64.183 & 597 & 639 & Tiêu đề + abstract\\\bottomrule\end{tabular}\vspace{.5cm}
-\begin{block}{Phạm vi đã triển khai}\centering Cranfield (benchmark cổ điển) và LitSearch (truy vấn tìm paper khoa học). Tối đa 100 kết quả có điểm dương; các hướng RAG/QASPER và SciFact là mở rộng tùy chọn.\end{block}
-\src{artifacts/aligned\_pipeline/dataset\_stats.json; docs/implementation\_status.md}\end{frame}
-
-
-% ========================================
-% MUC NOI DUNG
-% ========================================
-\section{Chọn Term và lý giải}
-
-
-% -----------------------------------------------------------------------------
-% SLIDE CONTENT
-% -----------------------------------------------------------------------------
-\begin{frame}{2. Chọn Term | T1 và T2}\begin{columns}
-[T]
-\column{.48\textwidth}
-\begin{block}{T1 — baseline}\centering casefold \ensuremath{\rightarrow} word tokenize \ensuremath{\rightarrow} lọc chữ \ensuremath{\rightarrow} stopword \ensuremath{\rightarrow} Porter stem\\[2mm]\texttt{methods of neural retrieval} \ensuremath{\rightarrow} \texttt{method, neural, retriev}\end{block}
-
-\column{.48\textwidth}
-\begin{block}{T2 — lọc theo corpus}\centering Giữ stem có $DF\ge2$ và $DF/N\le0.85$\\Giảm term hiếm đơn lẻ và term quá phổ biến.\end{block}
-
-\end{columns}\vspace{.3cm}\textbf{Lựa chọn:} dùng T1 làm mặc định vì BM25 đạt MAP cao nhất trên cả hai tập; T2 hữu ích như phép thử giảm vocabulary, nhưng không cải thiện đồng đều.\src{Porter (1980); preprocessing/term\_selector.py; docs/methodology.md}\end{frame}
-
-
-
-% -----------------------------------------------------------------------------
-% SLIDE CONTENT
-% -----------------------------------------------------------------------------
-\begin{frame}{2. Chọn Term | Ví dụ từ query LitSearch 100}
-    \small
-    \textbf{Query thật:} “Are there any recent papers investigating the use of expert and anti-expert models together to guide text generation and mitigate toxic output?”
-
-    \vspace{0.2cm}
-    \begin{center}
-        \begin{tabular}{lll}
-            \toprule
-            Cấu hình & Term sau xử lý (một phần) & MAP@100 trên LitSearch \\
-            \midrule
-            T1 + BM25 & \texttt{expert, anti, model, gener, toxic} & \textbf{0.393417} \\
-            T2 + BM25 & DF lọc theo ngưỡng corpus & 0.391353 \\
-            \bottomrule
-        \end{tabular}
-    \end{center}
-
-    \vspace{0.25cm}
-    Với query này, \texttt{anti} có DF=60 nên vẫn đạt điều kiện T2. T1 hơn T2 \textbf{0.002064 MAP}; đây là khác biệt trung bình trên 597 query, không phải điểm riêng của query 100.
-    \src{artifacts/aligned\_pipeline/error\_analysis.md; summary.csv}
+            \footnotesize Mục tiêu: đưa paper có bằng chứng liên quan lên đầu danh sách.
+        \end{column}
+    \end{columns}
+    \src{LitSearch Q100; artifacts/aligned\_pipeline/error\_analysis.md}
 \end{frame}
 
+% SLIDE 03: DATA AND SCOPE
+\begin{frame}{Hai corpus, hai vai trò đánh giá}
+    \centering
+    \small
+    \begin{tabular}{lrrrrl}
+        \toprule
+        Corpus & Documents & Queries & Qrels & Nhãn dương & Field được index \\
+        \midrule
+        Cranfield & 1.400 & 225 & 1.837 & 1.612 & Nội dung .W \\
+        LitSearch & 64.183 & 597 & 639 & 639 & Title + abstract \\
+        \bottomrule
+    \end{tabular}
+
+    \vspace{.55cm}
+    \begin{tikzpicture}[
+        box/.style={draw=dark, rounded corners, fill=lightgray, align=center,
+            minimum width=2.35cm, minimum height=.65cm, font=\small},
+        arrow/.style={-{Stealth[length=2mm]}, thick, draw=primary}
+    ]
+        \node[box, fill=primary!12] (corpus) at (-4,0) {Corpus};
+        \node[box, fill=accent!20] (terms) at (-1,0) {Term selection\\T1 / T2};
+        \node[box, fill=secondary!18] (index) at (2,0) {II / PII};
+        \node[box, fill=best!20] (rank) at (5,0) {Ranked list\\top 100};
+        \draw[arrow] (corpus)--(terms);
+        \draw[arrow] (terms)--(index);
+        \draw[arrow] (index)--(rank);
+    \end{tikzpicture}
+
+    \vspace{.25cm}
+    \small Cranfield là benchmark bắt buộc; LitSearch là corpus paper khoa học nhóm dùng để đánh giá truy vấn thực tế. LitSearch thiếu abstract ở 7.989 paper nên dùng title nếu có.
+    \src{artifacts/aligned\_pipeline/dataset\_stats.json; manifest.json}
+\end{frame}
 
 % ========================================
-% MUC NOI DUNG
+% SECTION 2 — CHỌN TERM
+% ========================================
+\section{Chọn term và lý giải}
+
+% SLIDE 04: T1
+\begin{frame}{T1: chuẩn hóa để query và document dùng chung từ vựng}
+    \begin{center}
+    \begin{tikzpicture}[
+        pipelinebox/.style={draw=primary, fill=primary!8, rounded corners, minimum width=2.4cm,
+            minimum height=.75cm, align=center, font=\small},
+        arrow/.style={-{Stealth[length=2mm]}, thick, draw=primary}
+    ]
+        \node[pipelinebox] (case) at (-5,0) {casefold};
+        \node[pipelinebox] (tok) at (-2.5,0) {NLTK\\tokenize};
+        \node[pipelinebox] (letters) at (0,0) {Giữ đoạn\\chữ cái};
+        \node[pipelinebox] (stop) at (2.5,0) {Bỏ stopword};
+        \node[pipelinebox,fill=secondary!18,draw=secondary] (stem) at (5,0) {Porter\\stemming};
+        \draw[arrow] (case)--(tok); \draw[arrow] (tok)--(letters);
+        \draw[arrow] (letters)--(stop); \draw[arrow] (stop)--(stem);
+    \end{tikzpicture}
+    \end{center}
+
+    \vspace{.35cm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.49\textwidth}
+            \textbf{Cranfield Q13 — query thật}
+            \begin{itemize}
+                \item Raw: “what is the basic mechanism of the transonic aileron buzz”
+                \item Stopword bị bỏ: \term{what, is, the, of, the}
+                \item T1: \term{basic, mechan, transon, aileron, buzz}
+            \end{itemize}
+        \end{column}
+        \begin{column}{.47\textwidth}
+            \textbf{Vì sao giữ T1 làm baseline?}
+            \begin{itemize}
+                \item Bỏ từ chức năng ít phân biệt paper.
+                \item Gộp biến thể hình thái: \term{mechanism} → \term{mechan}.
+                \item Vẫn giữ term hiếm có thể mang ý nghĩa chuyên ngành.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \src{Porter (1980); preprocessing/tokenizer.py; preprocessing/stemmer.py; error\_analysis.md}
+\end{frame}
+
+% SLIDE 05: T2
+\begin{frame}{T2: lọc term bằng document frequency}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.48\textwidth}
+            \begin{block}{Quy tắc sau T1}
+                Giữ term $t$ nếu
+                \[
+                    DF(t) \ge 2
+                    \qquad\text{và}\qquad
+                    \frac{DF(t)}{N} \le 0.85
+                \]
+                $DF$ đếm document có term; $N$ gồm cả document rỗng. Vocabulary fit trên corpus rồi dùng lại cho query.
+            \end{block}
+        \end{column}
+        \begin{column}{.48\textwidth}
+            \textbf{Bằng chứng từ dữ liệu thật}
+            \small
+            \scriptsize
+            \begin{tabular}{p{1.15cm}p{2.85cm}p{.55cm}}
+                \toprule
+                Trường hợp & T1 & T2 \\
+                \midrule
+                Cranfield Q13 & \term{buzz}, DF=1 & Bỏ \\
+                LitSearch doc 236486314 & \term{unimplicit}, DF=1 & Bỏ \\
+                LitSearch Q28 & \term{wikihowtoimprov}, DF=0 & OOV \\
+                \bottomrule
+            \end{tabular}
+
+            \vspace{.15cm}
+            \footnotesize Q28 term DF=0 vốn không có posting ở T1; việc T2 bỏ term này không tự nó chứng minh T2 kém hơn.
+        \end{column}
+    \end{columns}
+
+    \vspace{.25cm}
+    \textbf{Đánh đổi:} giảm nhiễu term xuất hiện một lần, nhưng có thể bỏ tên riêng hoặc thuật ngữ hiếm có ích.
+    \src{preprocessing/term\_selector.py; artifacts/aligned\_pipeline/error\_analysis.md}
+\end{frame}
+
+% SLIDE 06: T1 VS T2 EVIDENCE
+\begin{frame}{T2 giảm vocabulary mạnh, nhưng MAP không tăng đồng đều}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.48\textwidth}
+            \textbf{Vocabulary sau T1 và T2}
+            \small
+            \begin{tabular}{lrrr}
+                \toprule
+                Corpus & T1 & T2 & giảm \\
+                \midrule
+                Cranfield & 4.292 & 2.734 & 36,3\% \\
+                LitSearch & 91.248 & 30.908 & 66,1\% \\
+                \bottomrule
+            \end{tabular}
+            \vspace{.15cm}
+            \parbox{.46\textwidth}{\footnotesize T2 loại nhiều term hiếm trên LitSearch hơn.}
+        \end{column}
+        \begin{column}{.49\textwidth}
+            \textbf{MAP@100 — giữ II và ranker cố định}
+            \small
+            \begin{tabular}{llrr}
+                \toprule
+                Corpus & Ranker & T1 & T2 \\
+                \midrule
+                Cranfield & TF-IDF & .287376 & .287196 \\
+                Cranfield & BM25 & \textbf{.301605} & .301241 \\
+                LitSearch & TF-IDF & .253783 & \textbf{.267186} \\
+                LitSearch & BM25 & \textbf{.393417} & .391353 \\
+                \bottomrule
+            \end{tabular}
+
+            \vspace{.2cm}
+            T2 giúp TF-IDF trên LitSearch, nhưng MAP BM25 giảm nhẹ ở cả hai corpus. Chọn T1 cho cấu hình BM25 mặc định; không suy ra khác biệt có ý nghĩa thống kê.
+        \end{column}
+    \end{columns}
+    \src{artifacts/aligned\_pipeline/vocabulary\_stats.csv; summary.csv}
+\end{frame}
+
+% ========================================
+% SECTION 3 — MÔ HÌNH VÀ XẾP HẠNG
 % ========================================
 \section{Mô hình và công thức xếp hạng}
 
-
-% -----------------------------------------------------------------------------
-% SLIDE CONTENT
-% -----------------------------------------------------------------------------
-\begin{frame}{3. Mô hình | Hai cách biểu diễn và tính điểm}\small\begin{columns}
-[T]
-\column{.49\textwidth}
-\begin{block}{Vector Space: TF-IDF + cosine}\par\smallskip$idf(t)=\ln\frac{N+1}{df(t)+1}+1$\\$w_{t,d}=tf(t,d)\,idf(t)$; chuẩn hóa L2\\$score(d,q)=\hat{\mathbf d}\cdot\hat{\mathbf q}$\end{block}
-
-\column{.49\textwidth}
-\begin{block}{BM25 (k$_1$=1.2, b=0.75)}\par\smallskip$score(d,q)=\sum_{t\in q}idf(t)\frac{tf(t,d)(k_1+1)}{tf(t,d)+k_1(1-b+b|d|/avgdl)}$\\idf RSJ dương; query term duy nhất.\end{block}
-
-\end{columns}\vspace{.2cm}Tài liệu là vector thưa từ posting; truy vấn biến đổi cùng vocabulary/IDF. BM25 được chọn làm mặc định: điều chỉnh độ dài tài liệu tốt hơn ở LitSearch.\src{Salton et al. (1975); Robertson et al. (1995); Manning et al. (2008); docs/methodology.md}\end{frame}
-
-
-
-% -----------------------------------------------------------------------------
-% SLIDE CONTENT
-% -----------------------------------------------------------------------------
-\begin{frame}[shrink=5]{3. Mô hình | Ví dụ xếp hạng có thể kiểm chứng}
-    \small
-    \textbf{LitSearch query 100} \ensuremath{\rightarrow} T1 + II + BM25 (E2).
-
-    \vspace{2mm}
-    \begin{tabular}{r r p{8.0cm} r}
-        \toprule
-        Hạng & Paper ID & Tiêu đề & Điểm \\
-        \midrule
-        1 & 235313967 & DEXPERTS: Decoding-Time Controlled Text Generation with Experts and Anti-Experts & 29.369 \\
-        2 & 248811664 & Mitigating Toxic Degeneration with Empathetic Data: Exploring the Relationship Between Toxicity and Empathy & 24.166 \\
-        3 & 244117167 & Annotators with Attitudes: How Annotator Beliefs And Identities Bias Toxic Language Detection & 24.104 \\
-        \bottomrule
-    \end{tabular}
-    \vspace{.3cm}
-\begin{block}{Diễn giải}\texttt{anti} (11.53) + \texttt{expert} (7.44) đóng góp nhiều nhất cho hạng 1; paper là qrel liên quan và đứng đầu (AP@100=1, nDCG@10=1).\end{block}
-\src{Nguồn: phân tích lỗi, cấu hình E2}
+% SLIDE 07: TF-IDF
+\begin{frame}{Vector Space Model: TF-IDF và cosine}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.49\textwidth}
+            \textbf{Biểu diễn}
+            \begin{itemize}
+                \item Document/query là vector thưa trên cùng vocabulary.
+                \item $tf(t,d)$ đếm term trong document; IDF giảm trọng số term phổ biến trên corpus.
+                \item Query dùng cùng IDF; term OOV không có chiều trong vector.
+            \end{itemize}
+            \[
+                idf(t)=\ln\!\left(\frac{N+1}{df(t)+1}\right)+1
+            \]
+        \end{column}
+        \begin{column}{.49\textwidth}
+            \textbf{Trọng số và xếp hạng}
+            \[
+                w(t,d)=tf(t,d)\,idf(t)
+            \]
+            \[
+                \hat{w}_d=\frac{w_d}{\|w_d\|_2},\qquad
+                \operatorname{score}(d,q)=\hat{w}_d\cdot\hat{w}_q
+            \]
+            Cosine so sánh hướng hai vector đã chuẩn hóa. Đây không phải cơ chế bão hòa TF và chuẩn hóa độ dài của BM25.
+        \end{column}
+    \end{columns}
+    \vspace{.25cm}
+    Dùng TF thô, smooth IDF và L2 normalization như `TfidfTransformer` trong code.
+    \src{Salton, Wong \& Yang (1975); Manning, Raghavan \& Schütze (2008); retrieval/tfidf\_retriever.py}
 \end{frame}
 
+% SLIDE 08: BM25
+\begin{frame}{Okapi BM25: term hiếm, TF saturation và độ dài}
+    \begin{center}
+        \textbf{Probabilistic relevance framework — Robertson et al.}
+    \end{center}
+    \[
+        idf(t)=\ln\!\left(1+\frac{N-df(t)+0.5}{df(t)+0.5}\right)
+    \]
+    \[
+        \operatorname{score}(d,q)=\sum_{t\in unique(q)}idf(t)\,
+        \frac{tf(t,d)(k_1+1)}{tf(t,d)+k_1\!\left(1-b+b\frac{|d|}{avgdl}\right)}
+    \]
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.31\textwidth}
+            \textbf{IDF}\\Term càng hiếm trên corpus càng có sức phân biệt lớn.
+        \end{column}
+        \begin{column}{.34\textwidth}
+            \textbf{TF saturation}\\Tăng TF làm tăng điểm nhưng lợi ích biên giảm.
+        \end{column}
+        \begin{column}{.31\textwidth}
+            \textbf{Length normalization}\\So độ dài document với $avgdl$; $k_1=1.2$, $b=0.75$.
+        \end{column}
+    \end{columns}
+    \vspace{.2cm}
+    BM25 phù hợp để thử nghiệm khi paper có độ dài title/abstract khác nhau; mức cải thiện được kiểm chứng trên hai corpus ở slide 17–18.
+    \src{Robertson et al. (1995); Robertson \& Zaragoza (2009); retrieval/bm25\_retriever.py}
+\end{frame}
+
+% SLIDE 09: REAL SCORE CALCULATION
+\begin{frame}{Cùng query và paper thật: TF-IDF và BM25 đóng góp ra sao?}
+    \small
+    \textbf{LitSearch Q100} — paper 235313967, DEXPERTS; $N=64.183$, $dl=98$, $avgdl=86{,}8037$.
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.48\textwidth}
+            \textbf{TF-IDF + cosine (E1)}
+            \begin{tabular}{lrrrr}
+                \toprule
+                Term & TF$_d$ & DF & $\hat w_d$ & $\hat w_q$\\
+                \midrule
+                \term{anti} & 4 & 60 & .37530 & .42937\\
+                \term{expert} & 9 & 1.329 & .51742 & .52618\\
+                \bottomrule
+            \end{tabular}
+            \[
+                anti: .37530\times.42937=.16114
+            \]
+            \[
+                expert: .51742\times.52618=.27226
+            \]
+            Cosine tổng thật: \textbf{0.487400}.
+        \end{column}
+        \begin{column}{.48\textwidth}
+            \textbf{BM25 contribution (E2)}
+            \begin{tabular}{lrrr}
+                \toprule
+                Term & TF$_d$ & IDF & Đóng góp\\
+                \midrule
+                \term{anti} & 4 & 6.9669 & 11.5326\\
+                \term{expert} & 9 & 3.8770 & 7.4412\\
+                \bottomrule
+            \end{tabular}
+            \[
+                \text{score}_{BM25}=29.368890
+            \]
+            Hai term góp 18.9738 điểm; các term khớp còn lại hoàn tất tổng điểm.
+        \end{column}
+    \end{columns}
+    \src{SearchEngine T1/II trên data/processed và index; error\_analysis.md; `explain=True`}
+\end{frame}
+
+% SLIDE 10: SAME QUERY TWO RANKERS
+\begin{frame}{Cùng query Q100, hai ranker cho thứ tự khác nhau}
+    \small
+    \begin{center}
+        \textbf{T1 / II / LitSearch Q100} — chỉ so rank và AP; score của hai mô hình không cùng thang đo.
+    \end{center}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.49\textwidth}
+            \textbf{E1 — TF-IDF + cosine}
+            \begin{tabular}{r p{3.25cm} r}
+                \toprule
+                Rank & Paper & Score \\
+                \midrule
+                \rowcolor{best!20}1 & \textbf{235313967 — DEXPERTS} & .487400\\
+                2 & 11492613 — paper về experts & .405247\\
+                3 & 16954677 — paper về experts & .369179\\
+                4 & 244117167 — Toxic Language Detection & .327267\\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{.49\textwidth}
+            \textbf{E2 — BM25}
+            \begin{tabular}{r p{3.25cm} r}
+                \toprule
+                Rank & Paper & Score \\
+                \midrule
+                \rowcolor{best!20}1 & \textbf{235313967 — DEXPERTS} & 29.368890\\
+                2 & 248811664 — Toxic Degeneration & 24.165621\\
+                3 & 244117167 — Toxic Language Detection & 24.103624\\
+                4 & 248524755 — paper về toxicity & 22.314345\\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+    \end{columns}
+    \vspace{.2cm}
+    Cả hai xếp gold paper hạng 1 (AP@100=1); TF-IDF ưu tiên nhiều lần xuất hiện của `expert`, trong khi BM25 phân bổ mạnh hơn cho term hiếm như `anti`.
+    \src{Tái chạy `TfidfRetriever`/`BM25Retriever`, T1/II, top 10; LitSearch qrels Q100}
+\end{frame}
 
 % ========================================
-% MUC NOI DUNG
+% SECTION 4 — LẬP CHỈ MỤC VÀ QUERY
 % ========================================
 \section{Lập chỉ mục và xử lý câu truy vấn}
 
+% SLIDE 11: II VS PII
+\begin{frame}{II và PII: cùng TF, khác thông tin vị trí}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.48\textwidth}
+            \textbf{Inverted Index (II)}
+            \[
+                term\longrightarrow [(doc\_id, tf),\ldots]
+            \]
+            Chỉ cần TF/DF cho Boolean và keyword ranking.
+            \vspace{.25cm}
+            \begin{tabular}{ll}
+                \toprule
+                Term & Posting của doc 2 \\
+                \midrule
+                \term{boundari} & (2, 5) \\
+                \term{layer} & (2, 5) \\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{.48\textwidth}
+            \textbf{Positional Index (PII)}
+            \[
+                term\longrightarrow [(doc\_id, tf, positions),\ldots]
+            \]
+            Vị trí cho biết term xuất hiện ở đâu trong chuỗi T1.
+            \vspace{.25cm}
+            \begin{tabular}{ll}
+                \toprule
+                Term & Posting của doc 2 \\
+                \midrule
+                \term{boundari} & (2,5,[38,55,65,69,100]) \\
+                \term{layer} & (2,5,[39,56,66,70,101]) \\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+    \end{columns}
+    \vspace{.2cm}
+    Vị trí bắt đầu từ 0 sau bỏ stopword và stemming; không phải offset ký tự. Hai index dùng cùng TF/DF khi giữ term strategy cố định.
+    \src{Cranfield document 2; indexing/inverted\_index.py; indexing/positional\_index.py}
+\end{frame}
 
-% -----------------------------------------------------------------------------
-% SLIDE CONTENT
-% -----------------------------------------------------------------------------
-\begin{frame}{4. Lập chỉ mục | II, PII và luồng truy vấn}\centering\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth]
-  \tikzset{pipe/.style={draw=dark,rounded corners=3pt,minimum height=8mm,minimum width=2.05cm,align=center,font=\small},tinybox/.style={draw=dark,rounded corners=2pt,minimum height=7mm,minimum width=1.45cm,align=center,font=\scriptsize},arrow/.style={-{Stealth[length=2mm]},thick,draw=primary}}
+% SLIDE 12: INDEX BUILD ALGORITHM
+\begin{frame}{Thuật toán offline: xây II hoặc PII từ cùng token stream}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.56\textwidth}
+            \begin{tikzpicture}[
+                box/.style={draw=dark, rounded corners, fill=lightgray, minimum width=3.1cm,
+                    minimum height=.55cm, align=center, font=\small},
+                arrow/.style={-{Stealth[length=2mm]}, thick, draw=primary}
+            ]
+                \node[box,fill=primary!12] (corpus) at (0,2.0){Documents};
+                \node[box,fill=accent!18] (t1) at (0,1.1){T1 streams + DF};
+                \node[box,fill=secondary!18] (vocab) at (0,.2){Fit T1/T2 vocabulary};
+                \node[box,fill=best!18] (stats) at (0,-.7){TF, DF, doc length, avgdl};
+                \node[box,fill=primary!12] (store) at (0,-1.6){Sorted postings + metadata};
+                \draw[arrow](corpus)--(t1);\draw[arrow](t1)--(vocab);
+                \draw[arrow](vocab)--(stats);\draw[arrow](stats)--(store);
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{.41\textwidth}
+            \textbf{Pseudocode}
+            \small
+            \begin{enumerate}
+                \item For each doc, tokenize to T1 with original offsets.
+                \item Count DF once per term per doc; fit vocabulary.
+                \item For each T1 position, skip terms outside T2 vocabulary.
+                \item Add TF posting; PII also appends that T1 position.
+                \item Sort postings; persist JSONL and statistics.
+            \end{enumerate}
+            T2 filtering does not renumber retained PII positions.
+        \end{column}
+    \end{columns}
+    \src{preprocessing/term\_selector.py; indexing/inverted\_index.py; indexing/positional\_index.py; indexing/index\_storage.py}
+\end{frame}
 
-    \node[font=\scriptsize\bfseries,text=primary] at (-4.3,1.35){OFFLINE};
+% SLIDE 13: ONLINE QUERY ALGORITHM
+\begin{frame}{Thuật toán online: ba nhánh query độc lập}
+    \centering
+    \begin{tikzpicture}[
+        box/.style={draw=dark, rounded corners, fill=lightgray, minimum width=2.0cm,
+            minimum height=.65cm, align=center, font=\scriptsize},
+        arrow/.style={-{Stealth[length=2mm]}, thick, draw=primary}
+    ]
+        \node[box,fill=primary!12](q) at (-5,0){Raw query};
+        \node[box,fill=accent!18](norm) at (-2.5,0){Tokenize + T1/T2};
+        \node[box,fill=secondary!18](route) at (0,0){Chọn kiểu query};
+        \node[box,fill=best!18](kw) at (3,1.45){Keyword / ranked};
+        \node[box,fill=primary!10](bo) at (3,0){Boolean AND / OR};
+        \node[box,fill=accent!18](ph) at (3,-1.45){Phrase (PII)};
+        \node[box,fill=best!22](out1) at (6,1.45){Score > 0; top 100};
+        \node[box,fill=primary!12](out2) at (6,0){Sorted doc IDs; score 1};
+        \node[box,fill=accent!15](out3) at (6,-1.45){Shift + intersect positions};
+        \draw[arrow](q)--(norm);\draw[arrow](norm)--(route);
+        \draw[arrow](route.east)--++(.45,0)|-(kw.west);
+        \draw[arrow](route)--(bo);\draw[arrow](route.east)--++(.45,0)|-(ph.west);
+        \draw[arrow](kw)--(out1);\draw[arrow](bo)--(out2);\draw[arrow](ph)--(out3);
+    \end{tikzpicture}
 
-    \node[font=\scriptsize\bfseries,text=secondary] at (2.2,1.35){ONLINE};
+    \vspace{.3cm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.32\textwidth}
+            \textbf{Keyword:} sparse ranker; order by $(-score,doc\_id)$.
+        \end{column}
+        \begin{column}{.32\textwidth}
+            \textbf{Boolean:} parse AND/OR; AND has higher precedence; intersect/union IDs.
+        \end{column}
+        \begin{column}{.32\textwidth}
+            \textbf{Phrase:} II reports unsupported; PII checks relative T1 offsets and optional raw text.
+        \end{column}
+    \end{columns}
+    \src{retrieval/query\_processor.py; retrieval/boolean\_retriever.py; retrieval/\_ranking.py}
+\end{frame}
 
-    \node[pipe,fill=lightgray] (docs) at (-5,0.65){Corpus};
+% SLIDE 14: PHRASE EXAMPLE
+\begin{frame}{Phrase thật: giao vị trí xác nhận “boundary layer”}
+    \begin{center}
+        \textbf{Cranfield document 2} — PII positions trên chuỗi T1
+    \end{center}
+    \begin{tikzpicture}[x=.62cm,y=1cm]
+        \draw[-{Stealth},thick] (0,0)--(11,0);
+        \foreach \x in {0,...,10}{\draw (\x,.08)--(\x,-.08);}
+        \foreach \x/\lab in {1/38,3/55,5/65,7/69,9/100}{
+            \fill[primary] (\x,.35) circle (2pt); \node[above,font=\scriptsize] at (\x,.35){\lab};
+            \fill[secondary] (\x+.38,-.35) circle (2pt); \node[below,font=\scriptsize] at (\x+.38,-.35){\lab+1};
+        }
+        \node[anchor=east,font=\small] at (-.3,.35){boundari};
+        \node[anchor=east,font=\small] at (-.3,-.35){layer};
+    \end{tikzpicture}
+    \begin{center}
+        $P_{boundari}=\{38,55,65,69,100\}$\\
+        $P_{layer}-1=\{38,55,65,69,100\}$\\
+        $P_{boundari}\cap(P_{layer}-1)=\{38,55,65,69,100\}$
+    \end{center}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.48\textwidth}
+            Cranfield: AND = 370 documents; phrase = 366 documents. AND chỉ xác nhận cùng xuất hiện.
+        \end{column}
+        \begin{column}{.48\textwidth}
+            LitSearch doc 263605472: \term{neural@6, network@7}; AND = 4.743, phrase = 4.360.
+        \end{column}
+    \end{columns}
+    \src{PII T1; SearchEngine Boolean/Phrase; artifact phrase evaluation}
+\end{frame}
 
-    \node[pipe,fill=accent!20] (prep) at (-2.5,0.65){T1 / T2\\Tokenizer};
+% SLIDE 15: INDEX TRADEOFF
+\begin{frame}{PII trả chi phí lưu vị trí để hỗ trợ phrase}
+    \centering
+    \begin{tabular}{lrrrr}
+        \toprule
+        Corpus & II size (MB) & PII size (MB) & II build (s) & PII build (s) \\
+        \midrule
+        Cranfield & 3.77 & 5.27 & .0614 & .1154 \\
+        LitSearch & 172.37 & 237.84 & 3.113 & 4.743 \\
+        \bottomrule
+    \end{tabular}
 
-    \node[pipe,fill=secondary!20] (index) at (0,0.65){II / PII\\JSONL};
+    \vspace{.4cm}
+    \begin{tikzpicture}[x=1cm,y=.48cm]
+        \node[anchor=east,font=\small] at (-.1,1){LitSearch size};
+        \fill[primary!65] (0,.8) rectangle (4.0,1.15);\node[right,font=\scriptsize] at (4.05,.98){II 172.37};
+        \fill[secondary!70] (0,.2) rectangle (5.51,.55);\node[right,font=\scriptsize] at (5.56,.38){PII 237.84};
+    \end{tikzpicture}
 
-    \draw[arrow] (docs)--(prep);
-    \draw[arrow] (prep)--(index);
-
-    \node[draw=primary,fill=primary!5,rounded corners=4pt,minimum width=8.0cm,minimum height=2.0cm] (searchbox) at (2,-0.85){};
-
-    \node[font=\small\bfseries,text=dark] at (2,-0.12){Truy xuất và xếp hạng};
-
-    \node[tinybox,fill=primary!15] (query) at (-5,-0.85){Người dùng\\query};
-
-    \node[tinybox,fill=primary!15] (process) at (-2.5,-0.85){Query\\processor};
-
-    \node[tinybox,fill=accent!25] (retrieve) at (0.3,-0.85){Posting\\lookup};
-
-    \node[tinybox,fill=secondary!20] (rank) at (2.3,-0.85){BM25 /\\TF-IDF};
-
-    \node[tinybox,fill=accent!25] (phrase) at (4.3,-0.85){Phrase\\(PII)};
-
-    \node[tinybox,fill=best!20] (results) at (6.2,-0.85){Top-k +\\score};
-
-    \draw[arrow] (query)--(process);
-    \draw[arrow] (process)--(retrieve);
-    \draw[arrow] (retrieve)--(rank);
-    \draw[arrow] (rank)--(phrase);
-    \draw[arrow] (phrase)--(results);
-
-    \draw[-{Stealth[length=2mm]},thick,draw=secondary] (index.south) -- ++(0,-0.38) -| (retrieve.north);
-\end{tikzpicture}\\[2mm]\begin{itemize}
-\item
-    II lưu tần suất; PII bổ sung vị trí có thứ tự. Keyword ranking trên II/PII trùng kết quả.\item
-    Query đi cùng pipeline term; phrase cần PII. Tie-break tất định theo điểm giảm dần rồi doc\_id tăng dần.\end{itemize}\src{indexing/inverted\_index.py; indexing/positional\_index.py; retrieval/query\_processor.py}\end{frame}
-
-
-
-% -----------------------------------------------------------------------------
-% SLIDE CONTENT
-% -----------------------------------------------------------------------------
-\begin{frame}{4. Lập chỉ mục | Ví dụ phrase trên dữ liệu thật}\begin{columns}
-[T]
-\column{.46\textwidth}
-\begin{block}{Cranfield — paper 2}\texttt{boundary layer} \ensuremath{\rightarrow} stem: \texttt{boundari, layer}\\Vị trí PII: boundari [38,55,65,69,100]; layer [39,56,66,70,101].\\Phrase tìm thấy paper 2.\end{block}
-
-\column{.46\textwidth}
-\begin{block}{LitSearch — paper 263605472}\texttt{neural networks} \ensuremath{\rightarrow} stem: \texttt{neural, network}\\Vị trí: neural [6]; network [7].\\Phrase tìm thấy paper.\end{block}
-
-\end{columns}\vspace{.3cm}II không xác nhận phrase vì chỉ giữ TF. Đối chiếu E2/E6 cho thấy keyword ranking II/PII trùng ID và score; PII đổi dung lượng LitSearch T1 từ 172.4 lên 237.8 MB.\src{artifacts/aligned\_pipeline/phrase\_evaluation.json; docs/experiments.md; docs/methodology.md}\end{frame}
-
+    \vspace{.3cm}
+    Với cùng term/ranker, các cặp II/PII có metric keyword bằng nhau trong artifact. II hợp cho keyword; PII tăng khoảng 38\% dung lượng và 52\% build time trên LitSearch T1 để hỗ trợ phrase.
+    \src{artifacts/aligned\_pipeline/index\_metrics.csv; summary.csv}
+\end{frame}
 
 % ========================================
-% MUC NOI DUNG
+% SECTION 5 — ĐÁNH GIÁ
 % ========================================
 \section{Đánh giá và diễn giải kết quả}
 
+% SLIDE 16: EXPERIMENT DESIGN
+\begin{frame}{Thiết kế thực nghiệm và cách tính metric}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.47\textwidth}
+            \textbf{Ma trận E1–E8 trên mỗi corpus}
+            \scriptsize
+            \begin{tabular}{clll}
+                \toprule
+                E & Term & Index & Ranker \\
+                \midrule
+                E1 & T1 & II & TF-IDF \\
+                E2 & T1 & II & BM25 \\
+                E3 & T2 & II & TF-IDF \\
+                E4 & T2 & II & BM25 \\
+                E5–E8 & Lặp E1–E4 & PII & cùng ranker \\
+                \bottomrule
+            \end{tabular}
+            \vspace{.2cm}
+            \small Mỗi query trả tối đa 100 document có score dương; relevant nếu qrel > 0.
+        \end{column}
+        \begin{column}{.49\textwidth}
+            \small
+            $A_q$: danh sách hệ thống trả về; $G_q$: relevant docs theo qrels.
+            \begin{align*}
+                P_q &= \frac{|A_q\cap G_q|}{|A_q|} \\
+                R_q &= \frac{|A_q\cap G_q|}{|G_q|}
+            \end{align*}
+            \[
+                F1_q=\frac{2P_qR_q}{P_q+R_q}
+            \]
+            P/R/F1 macro-average theo query; F1 tính từng query trước khi lấy trung bình.
+        \end{column}
+    \end{columns}
+    \vspace{.2cm}
+    MAP@100 là mean AP@100/query; qrels dương ngoài top 100 vẫn nằm mẫu số AP.
+    \src{evaluation/precision\_recall.py; evaluation/map.py; evaluation/evaluator.py; docs/methodology.md}
+\end{frame}
 
-% -----------------------------------------------------------------------------
-% SLIDE CONTENT
-% -----------------------------------------------------------------------------
-\begin{frame}{5. Đánh giá | Thiết lập và metric bắt buộc}\small\begin{columns}
-[T]
-\column{.48\textwidth}
-\begin{block}{Thiết lập}\begin{itemize}
-\item
-    Cranfield: 225 query; LitSearch: 597 query\item
-    E1–E8: T1/T2 × II/PII × TF-IDF/BM25\item
-    Top 100 kết quả có score dương\item
-    Macro P/R/F1 theo danh sách trả về\end{itemize}\end{block}
+% SLIDE 17: CRANFIELD RESULT
+\begin{frame}{Cranfield: BM25 dẫn đầu theo MAP@100}
+    \small 225 query; so sánh II để cô lập T1/T2 và ranker. PII có keyword metrics trùng theo cặp tương ứng.
+    \vspace{.2cm}
+    \centering
+    \begin{tabular}{lrrrr}
+        \toprule
+        Cấu hình & MAP@100 & P macro & R macro & F1 macro \\
+        \midrule
+        E1 — T1 / TF-IDF & .287376 & .050400 & .745664 & .091679 \\
+        \rowcolor{best!20}E2 — T1 / BM25 & \textbf{.301605} & .050044 & .744081 & .091121 \\
+        E3 — T2 / TF-IDF & .287196 & .050578 & \textbf{.747010} & \textbf{.092000} \\
+        E4 — T2 / BM25 & .301241 & .050044 & .743843 & .091117 \\
+        \bottomrule
+    \end{tabular}
+    \vspace{.35cm}
+    \begin{itemize}
+        \item E2 đứng đầu theo MAP; E3 nhỉnh hơn ở macro P/R/F1.
+        \item Chọn E2 nếu mục tiêu là tối ưu MAP@100, không phải vì thắng mọi metric.
+    \end{itemize}
+    \src{artifacts/aligned\_pipeline/summary.csv; 225 Cranfield queries}
+\end{frame}
 
-\column{.48\textwidth}
-\begin{block}{Cranfield — cấu hình tốt nhất E2 (T1/II/BM25)}\begin{tabular}{lr}MAP@100 & 0.3016\\Precision (macro) & 0.0500\\Recall (macro) & 0.7441\\F1 (macro) & 0.0911\\P@10 / R@10 & 0.2351 / 0.3952\end{tabular}\end{block}
+% SLIDE 18: LITSEARCH RESULT
+\begin{frame}{LitSearch: BM25 tăng mạnh MAP, nhưng P vẫn thấp}
+    \small 597 query; 64.183 paper; 639 qrels dương.
+    \vspace{.2cm}
+    \centering
+    \begin{tabular}{lrrrr}
+        \toprule
+        Cấu hình & MAP@100 & P macro & R macro & F1 macro \\
+        \midrule
+        E1 — T1 / TF-IDF & .253783 & .007186 & .677499 & .014210 \\
+        \rowcolor{best!20}E2 — T1 / BM25 & \textbf{.393417} & .008208 & .777722 & .016232 \\
+        E3 — T2 / TF-IDF & .267186 & .007404 & .698437 & .014640 \\
+        E4 — T2 / BM25 & .391353 & \textbf{.008224} & \textbf{.779397} & \textbf{.016265} \\
+        \bottomrule
+    \end{tabular}
+    \par\vspace{.25cm}
+    \noindent\parbox{.96\textwidth}{BM25 T1 tăng MAP tuyệt đối .139634 (khoảng 55\% tương đối) so với TF-IDF. Qrels thưa (~1,07 positive/query); không có nhãn dương không đồng nghĩa chắc chắn không liên quan.}
+    \src{artifacts/aligned\_pipeline/summary.csv; dataset\_stats.json}
+\end{frame}
 
-\end{columns}\src{artifacts/aligned\_pipeline/best\_configs.json; docs/experiments.md}\end{frame}
+% SLIDE 19: GOOD CASES
+\begin{frame}{Hai query LitSearch thành công nhờ term đặc thù}
+    \small
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.49\textwidth}
+            \textbf{Q108 — dialogue summarization}\par
+            \vspace{.1cm}
+            \footnotesize “...broadcast interviews on TV or radio?”\par
+            \vspace{.1cm}
+            \footnotesize Gold hạng 1: 232185439\par
+            \footnotesize MEDIASUM: A Large-scale Media Interview Dataset for Dialogue Summarization\par
+            \footnotesize BM25 score / AP: 31.293606 / 1.0\par
+            \vspace{.1cm}
+            \begin{tabular}{lr}
+                \term{interview} & 10.5689\\ \term{radio} & 7.1807\\ \term{summar} & 5.4123
+            \end{tabular}
+        \end{column}
+        \begin{column}{.49\textwidth}
+            \textbf{Q116 — writing assistant}\par
+            \vspace{.1cm}
+            \footnotesize “...autocomplete conditioned on user intent?”\par
+            \vspace{.1cm}
+            \footnotesize Gold hạng 1: 233231544\par
+            \footnotesize IGA: An Intent-Guided Authoring Assistant\par
+            \footnotesize BM25 score / AP: 34.806213 / 1.0\par
+            \vspace{.1cm}
+            \begin{tabular}{lr}
+                \term{autocomplet} & 7.8590\\ \term{assist} & 7.2053\\ \term{intent} & 6.6143
+            \end{tabular}
+        \end{column}
+    \end{columns}
+    \vspace{.2cm}
+    Cả hai query chỉ có một gold dương; các term quan trọng xuất hiện trong paper gold nên BM25 đưa đúng paper lên hạng 1.
+    \src{artifacts/aligned\_pipeline/error\_analysis.md, E2 queries 108 và 116}
+\end{frame}
 
+% SLIDE 20: BAD CASES
+\begin{frame}{Hai query trượt vì lexical overlap không đủ}
+    \small
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.49\textwidth}
+            \textbf{Q18 — dependency relation extraction}
+            \footnotesize
+            \begin{itemize}
+                \item Query hỏi dependency-based model và non-local syntax.
+                \item Top 1: 184487889, Inter-sentence Relation Extraction with Document-level Graph Convolutional Neural Network; score 26.602785.
+                \item Qrels: 0/4 gold trong top 100; AP@100=0.
+                \item Gold 1774259 — Bidirectional Recurrent Convolutional Neural Network for Relation Classification chỉ khớp depend/model/relat.
+            \end{itemize}
+            Top 1 có overlap local/depend/non/relat/extract/syntact nhưng không có qrel dương.
+        \end{column}
+        \begin{column}{.49\textwidth}
+            \textbf{Q150 — prompt tuning}
+            \footnotesize
+            \begin{itemize}
+                \item Query hỏi generalizability và catastrophic forgetting.
+                \item Top 1: 247446604, Continual Prompt Tuning for Dialog State Tracking; score 38.162368.
+                \item Qrels: 0/2 gold trong top 100; AP@100=0.
+                \item Gold 230433941 — Prefix-Tuning: Optimizing Continuous Prompts for Generation khớp model/prompt/train/tune nhưng thiếu nhiều query term.
+            \end{itemize}
+            Top 1 được cộng điểm lớn bởi \term{forget}=9.3209, \term{prompt}=7.3104, \term{catastroph}=5.4480.
+        \end{column}
+    \end{columns}
+    \vspace{.15cm}
+    “Không có qrel dương” là trạng thái theo nhãn của benchmark, không phải phán quyết độc lập rằng paper chắc chắn không liên quan.
+    \src{artifacts/aligned\_pipeline/error\_analysis.md, E2 queries 18 và 150}
+\end{frame}
 
+% SLIDE 21: DECISIONS AND LIMITATIONS
+\begin{frame}{Kết luận thiết kế: quyết định theo bằng chứng}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.51\textwidth}
+            \small
+            \begin{tabular}{p{1.25cm}p{4.35cm}}
+                \toprule
+                Quyết định & Bằng chứng \\
+                \midrule
+                T1 & BM25 MAP cao hơn T2 trên cả hai corpus. \\
+                BM25 & MAP tốt nhất: C .301605; L .393417. \\
+                II & Keyword metrics trùng PII và index gọn hơn. \\
+                PII & Chỉ cần bật khi phrase search là yêu cầu. \\
+                \bottomrule
+            \end{tabular}
+        \end{column}
+        \begin{column}{.45\textwidth}
+            \small
+            \textbf{Giới hạn thấy trong kết quả}
+            \begin{itemize}
+                \item Lexical mismatch: query và gold paper dùng từ khác (Q18/Q150).
+                \item Qrels LitSearch thưa; precision phải diễn giải trong giới hạn nhãn.
+                \item Phrase kiểm tra vị trí T1; stopword và ranh giới title/abstract có thể ảnh hưởng.
+            \end{itemize}
+            \textbf{Hướng tiếp theo}\\Query expansion hoặc dense/hybrid retrieval và bổ sung/kiểm chứng qrels — đề xuất, chưa triển khai.
+        \end{column}
+    \end{columns}
+    \vspace{.08cm}
+    Kết luận: E2 (T1 / II / BM25) tối ưu MAP@100; PII dùng khi cần phrase.
+    \src{summary.csv; index\_metrics.csv; docs/methodology.md}
+\end{frame}
 
-% -----------------------------------------------------------------------------
-% SLIDE CONTENT
-% -----------------------------------------------------------------------------
-\begin{frame}{5. Đánh giá | So sánh chính và trade-off}\centering\small\begin{tabular}{llrrrr}\toprule Corpus & Cấu hình & MAP@100 & P@10 & R@10 & ms\\\midrule Cranfield & T1 TF-IDF & .2874 & .2329 & .3883 & .336\\Cranfield & T1 BM25 & \textbf{.3016} & .2351 & .3952 & .134\\LitSearch & T1 TF-IDF & .2538 & .0414 & .3915 & .716\\LitSearch & T1 BM25 & \textbf{.3934} & .0581 & .5573 & .532\\LitSearch & T2 BM25 & .3914 & .0581 & .5573 & .526\\\bottomrule\end{tabular}\vspace{.3cm}\begin{itemize}
-\item
-    BM25 tăng MAP trên LitSearch +.1396 so với TF-IDF; Cranfield +.0142.\item
-    PII keyword metric trùng II, đổi lại tăng dung lượng LitSearch T1 từ 172.4 lên 237.8 MB để hỗ trợ phrase.\end{itemize}\src{artifacts/aligned\_pipeline/summary.csv; index\_metrics.csv}\end{frame}
+% SLIDE 22: THANK YOU
+\begin{frame}
+    \begin{center}
+        \Huge\textbf{Cảm ơn thầy, cô và các bạn!}
+        \vspace{.4cm}
 
+        \Large Câu hỏi và thảo luận
+        \vspace{.5cm}
 
-
-% -----------------------------------------------------------------------------
-% SLIDE CONTENT
-% -----------------------------------------------------------------------------
-\begin{frame}{5. Đánh giá | Phân tích truy xuất tốt và kém}\small\begin{columns}
-[T]
-\column{.49\textwidth}
-\begin{block}{Tốt — LitSearch Q100}DEXPERTS đứng đầu, qrel liên quan; term anti/expert đóng góp lớn. AP@100=1.0.\end{block}
-
-\begin{block}{Tốt — LitSearch Q108}MEDIASUM đứng đầu; khớp interview, radio, summar. AP@100=1.0.\end{block}
-
-\column{.49\textwidth}
-\begin{block}{Kém — LitSearch Q18}Kết quả sai chủ đề dù trùng dependency/local/relation; gold papers thiếu tín hiệu term. AP=0.\end{block}
-
-\begin{block}{Kém — Cranfield Q13}Qrels liên quan không chia sẻ term với query sau stemming; lexical retrieval không đưa lên được. AP=0.\end{block}
-
-\end{columns}\src{artifacts/aligned\_pipeline/error\_analysis.md; E2}\end{frame}
-
-
-
-% -----------------------------------------------------------------------------
-% SLIDE CONTENT
-% -----------------------------------------------------------------------------
-\begin{frame}{5. Đánh giá | Kết luận và hướng cải thiện}\begin{itemize}
-\item
-    BM25 + T1 là lựa chọn tốt nhất: MAP .3016 Cranfield, .3934 LitSearch.\item
-    LitSearch R@10=.557 nhưng P@10=.058; qrels thưa giới hạn diễn giải precision.\item
-    Lexical matching trượt khi cách diễn đạt khác từ vựng; abstract thiếu cũng làm yếu tín hiệu.\item
-    PII tốn thêm dung lượng, chỉ hữu ích khi cần phrase; T2 chưa cải thiện đồng đều.\item
-    Hướng tiếp theo: semantic retrieval và bổ sung qrels — đề xuất tương lai, chưa triển khai.\end{itemize}\src{docs/methodology.md; docs/experiments.md}\end{frame}
-
-
-
-% -----------------------------------------------------------------------------
-% SLIDE CONTENT
-% -----------------------------------------------------------------------------
-\begin{frame}[plain]\centering\vspace{2cm}{\Huge\bfseries Cảm ơn!}\\[.5cm]{\Large Câu hỏi và thảo luận}\\[1cm]\includegraphics[height=1cm]{figures/uit-logo.png}\end{frame}
+        \includegraphics[height=1cm]{figures/uit-logo.png}\\[.2cm]
+        \normalsize ResearchLens — CS419 Information Retrieval
+    \end{center}
+\end{frame}
 
 \end{document}
