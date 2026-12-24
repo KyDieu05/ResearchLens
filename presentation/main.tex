@@ -1,7 +1,7 @@
 % ResearchLens — CS419 Information Retrieval
 % Presentation for the ResearchLens project
 
-\documentclass[aspectratio=169,10pt]{beamer}
+\documentclass[aspectratio=169]{beamer}
 \usetheme{Madrid}
 \usecolortheme{default}
 
@@ -25,8 +25,8 @@
     shapes.geometric
 }
 
-% Colors — adapted from presentation/reference/vilexa.tex
-\definecolor{primary}{RGB}{55, 48, 163}
+% Colors — copied from presentation/reference/vilexa.tex
+\definecolor{primary}{RGB}{37, 99, 235}
 \definecolor{secondary}{RGB}{16, 185, 129}
 \definecolor{accent}{RGB}{245, 158, 11}
 \definecolor{dark}{RGB}{30, 41, 59}
@@ -39,18 +39,7 @@
 \colorlet{gold}{accent}
 \colorlet{navy}{dark}
 
-% Beamer colors
-\setbeamercolor{structure}{fg=primary}
-\setbeamercolor{normal text}{fg=dark, bg=white}
-\setbeamercolor{frametitle}{fg=white, bg=primary}
-\setbeamercolor{title}{fg=primary}
-\setbeamercolor{palette primary}{fg=white, bg=primary}
-\setbeamercolor{palette secondary}{fg=white, bg=primary!85!black}
-\setbeamercolor{palette tertiary}{fg=white, bg=primary!70!black}
-\setbeamercolor{block title}{fg=white, bg=primary}
-\setbeamercolor{block body}{fg=dark, bg=primary!5}
-
-% Remove navigation icons; show slide number
+% Remove navigation icons; show slide number (same as ViLeXa)
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{footline}[frame number]
 
@@ -175,7 +164,7 @@
 % -----------------------------------------------------------------------------
 % SLIDE CONTENT
 % -----------------------------------------------------------------------------
-\begin{frame}{3. Mô hình | Ví dụ xếp hạng có thể kiểm chứng}
+\begin{frame}[shrink=5]{3. Mô hình | Ví dụ xếp hạng có thể kiểm chứng}
     \small
     \textbf{LitSearch query 100} \ensuremath{\rightarrow} T1 + II + BM25 (E2).
 
