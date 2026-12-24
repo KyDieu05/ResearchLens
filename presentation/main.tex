@@ -5,24 +5,27 @@
 \usetheme{Madrid}
 \usecolortheme{default}
 
-% Packages
-\usepackage{fontspec}
+% Packages — aligned with presentation/reference/vilexa.tex
+\usepackage[utf8]{inputenc}
 \usepackage{tikz}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{amsmath}
 \usepackage{xcolor}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{colortbl}
 
-% Fonts
-\setmainfont{Be Vietnam Pro}
-\setsansfont{Be Vietnam Pro}
+% Math
+\usepackage{amsmath}
 
 % TikZ Libraries
 \usetikzlibrary{
+    shapes.geometric,
     arrows.meta,
     positioning,
+    calc,
     fit,
-    shapes.geometric
+    backgrounds
 }
 
 % Colors — copied from presentation/reference/vilexa.tex
@@ -33,7 +36,6 @@
 \definecolor{best}{RGB}{34, 197, 94}
 \definecolor{danger}{RGB}{239, 68, 68}
 \definecolor{lightgray}{RGB}{243, 244, 246}
-\definecolor{headerblue}{RGB}{55, 48, 163}
 \colorlet{pale}{lightgray}
 \colorlet{blue}{primary}
 \colorlet{teal}{secondary}
@@ -41,8 +43,6 @@
 \colorlet{navy}{dark}
 
 % Remove navigation icons; show slide number (same as ViLeXa)
-\setbeamercolor{frametitle}{fg=white, bg=headerblue}
-\setbeamercolor{block title}{fg=white, bg=headerblue}
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{footline}[frame number]
 
@@ -60,8 +60,16 @@
 % -----------------------------------------------------------------------------
 % SLIDE CONTENT
 % -----------------------------------------------------------------------------
-\begin{frame}[plain]\centering\vspace{1.15cm}\begin{tikzpicture}
-    \node[rounded corners=3pt,fill=headerblue,minimum width=.88\paperwidth,minimum height=1.15cm,align=center,text=white] {\Large\bfseries ResearchLens\\[-1mm]\small Truy xuất tài liệu khoa học};\end{tikzpicture}\\[.35cm]\includegraphics[height=1.05cm]{figures/uit-logo.png}\\[.25cm]{\large Đồ án CS419 — Information Retrieval}\\[.2cm]{\normalsize Trường Đại học Công nghệ Thông tin — ĐHQG-HCM}\\[.45cm]{\small Cranfield \ensuremath{+} LitSearch \quad\textbullet\quad BM25 \textbullet\ TF-IDF \textbullet\ chỉ mục đảo ngược}\end{frame}
+\begin{frame}[plain]\centering\vspace{1.15cm}
+    \begin{beamercolorbox}[wd=.88\paperwidth,ht=1.15cm,dp=.15cm,center,rounded=true]{frametitle}
+        \Large\bfseries ResearchLens\\[-1mm]
+        \small Truy xuất tài liệu khoa học
+\end{beamercolorbox}\par\vspace{.35cm}
+\includegraphics[height=1.05cm]{figures/uit-logo.png}\\[.25cm]
+{\large Đồ án CS419 — Information Retrieval}\\[.2cm]
+{\normalsize Trường Đại học Công nghệ Thông tin — ĐHQG-HCM}\\[.45cm]
+{\small Cranfield \ensuremath{+} LitSearch \quad\textbullet\quad BM25 \textbullet\ TF-IDF \textbullet\ chỉ mục đảo ngược}
+\end{frame}
 
 
 % ========================================
