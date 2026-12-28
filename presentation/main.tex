@@ -52,8 +52,7 @@
 \setbeamerfont{section in toc}{size=\normalsize}
 \setbeamercolor{section number projected}{bg=primary,fg=white}
 
-% Short source note at the bottom of each slide
-\newcommand{\src}[1]{\vfill\noindent\parbox[t]{.97\textwidth}{\tiny\color{gray}Nguồn: #1}\vspace{5pt}}
+% Inline code formatting helper
 \newcommand{\term}[1]{\texttt{#1}}
 
 % Tighter vertical spacing inside tables
@@ -83,29 +82,12 @@
 % SLIDE 02: TABLE OF CONTENTS
 % ========================================
 \begin{frame}{Mục lục}
-    \vspace{.35cm}
-    \begin{columns}[T,onlytextwidth]
-        \begin{column}{.66\textwidth}
-            \tableofcontents
-        \end{column}
-        \begin{column}{.30\textwidth}
-            \begin{tikzpicture}
-                \node[draw=primary!40, fill=primary!5, rounded corners, inner sep=8pt,
-                      text width=3.5cm, align=left, font=\scriptsize] {
-                    \textbf{\color{primary}Thời lượng: 25 phút}\\[.15cm]
-                    \begin{tabular}{@{}lr@{}}
-                        Bìa \& mục lục & 1'00'' \\
-                        Mục 1 (2 trang) & 2'00'' \\
-                        Mục 2 (3 trang) & 3'30'' \\
-                        Mục 3 (4 trang) & 6'00'' \\
-                        Mục 4 (5 trang) & 5'00'' \\
-                        Mục 5 (7 trang) & 6'00'' \\
-                        Cảm ơn / Q\&A & 1'30'' \\
-                    \end{tabular}
-                };
-            \end{tikzpicture}
-        \end{column}
-    \end{columns}
+    \vspace{.45cm}
+    \hspace{.6cm}
+    \begin{minipage}{.82\textwidth}
+        \setbeamerfont{section in toc}{size=\Large}
+        \tableofcontents
+    \end{minipage}
 \end{frame}
 
 % ========================================
@@ -267,7 +249,6 @@
             \textbf{Lưu ý:} T1 không áp ngưỡng DF như T2; không phải mọi term query đều chắc chắn có posting trong corpus.
         \end{column}
     \end{columns}
-    \src{Porter (1980)}
 \end{frame}
 
 % SLIDE 06: T2
@@ -393,212 +374,222 @@
 % ========================================
 \section{Mô hình và công thức xếp hạng}
 
-% SLIDE 08: TF-IDF VSM
-\begin{frame}{Mô hình Vector Space Model (TF-IDF)}
-    \scriptsize
-    \textbf{Biểu diễn:} Tài liệu $d$ và truy vấn $q$ là hai vector thưa trong cùng không gian từ vựng $V$; mỗi chiều mang trọng số TF-IDF của một term. Code dùng \term{sklearn TfidfTransformer} (raw TF, smooth IDF, chuẩn hóa L2).
+% SLIDE: VECTOR SPACE MODEL VÀ TF-IDF
+\begin{frame}{Vector Space Model và TF-IDF}
+    \small
+    Tài liệu và truy vấn được biểu diễn dưới dạng vector trong cùng không gian từ vựng. Mỗi chiều của vector là trọng số TF-IDF của một term.
 
-    \vspace{.04cm}
+    \vspace{.10cm}
     \begin{columns}[T,onlytextwidth]
-        \begin{column}{.47\textwidth}
-            \begin{block}{\scriptsize Công thức trọng số và cosine}
-                \vspace{-.24cm}
+        \begin{column}{.49\textwidth}
+            \begin{block}{\footnotesize Công thức}
+                \vspace{-.20cm}
                 \begin{align*}
-                    IDF(t) &= \ln\!\left(\frac{N+1}{DF(t)+1}\right)+1 \\[1pt]
-                    w(t,x) &= TF(t,x)\cdot IDF(t),\quad \widehat{\mathbf{w}}_x = \frac{\mathbf{w}_x}{\|\mathbf{w}_x\|_2} \\[1pt]
-                    \operatorname{score}(d,q) &= \cos(\mathbf{w}_d,\mathbf{w}_q)
-                    = \frac{\sum_{t\in V}w(t,d)w(t,q)}{\|\mathbf{w}_d\|_2\|\mathbf{w}_q\|_2} \\[1pt]
-                    &= \widehat{\mathbf{w}}_d\cdot\widehat{\mathbf{w}}_q
+                    TF(t,x) &= 1 + \ln(f_{t,x}) \\[1pt]
+                    IDF(t) &= \ln\frac{N}{DF(t)} \\[1pt]
+                    w_{t,x} &= TF(t,x) \cdot IDF(t)
                 \end{align*}
-                \vspace{-.34cm}
+                \vspace{-.26cm}
             \end{block}
-            \vspace{-.02cm}
-            \textbf{Cơ sở lựa chọn \& khớp code}
-            \begin{itemize}\setlength{\itemsep}{0.5pt}
-                \item TF đo mức xuất hiện; IDF giảm trọng số từ phổ biến.
-                \item Cosine so sánh hướng hai vector thay vì độ lớn.
-                \item Query dùng lại $V$ và $IDF$ corpus; bỏ qua OOV.
+            \vspace{.05cm}
+            \scriptsize $TF(t,x) = 0$ nếu term $t$ không xuất hiện trong $x$. $IDF$ chỉ tính với term thuộc từ vựng, tức $DF(t) > 0$.
+        \end{column}
+        \begin{column}{.46\textwidth}
+            \textbf{\footnotesize Chú thích ký hiệu}
+            \vspace{.04cm}
+            \begin{itemize}\setlength{\itemsep}{1.5pt}\footnotesize
+                \item $t$: term đang xét
+                \item $x$: tài liệu $d$ hoặc truy vấn $q$
+                \item $f_{t,x}$: số lần term $t$ xuất hiện trong $x$
+                \item $N$: tổng số tài liệu
+                \item $DF(t)$: số tài liệu chứa term $t$
+                \item $w_{t,x}$: trọng số TF-IDF
+            \end{itemize}
+        \end{column}
+    \end{columns}
+
+    \vspace{.14cm}
+    \textbf{\footnotesize Ý nghĩa}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}\footnotesize
+        \item Log TF giảm ảnh hưởng của việc lặp lại term nhiều lần.
+        \item IDF tăng trọng số cho term hiếm và giảm trọng số cho term phổ biến.
+    \end{itemize}
+\end{frame}
+
+% SLIDE: ĐỘ TƯƠNG ĐỒNG COSINE
+\begin{frame}{Độ tương đồng Cosine}
+    \small
+    Cosine Similarity đo độ tương đồng giữa vector TF-IDF của tài liệu và truy vấn để xác định điểm xếp hạng.
+
+    \vspace{.18cm}
+    \begin{center}
+        \begin{minipage}{.66\textwidth}
+            \begin{block}{\footnotesize Công thức}
+                \vspace{-.14cm}
+                \[
+                    \operatorname{score}(d,q) =
+                    \frac{\mathbf{w}_d \cdot \mathbf{w}_q}
+                    {\|\mathbf{w}_d\|_2\,\|\mathbf{w}_q\|_2}
+                \]
+                \vspace{-.20cm}
+            \end{block}
+        \end{minipage}
+    \end{center}
+
+    \vspace{.14cm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.46\textwidth}
+            \textbf{\small Chú thích ký hiệu}
+            \vspace{.06cm}
+            \begin{itemize}\setlength{\itemsep}{2.5pt}\small
+                \item $\mathbf{w}_d$: vector trọng số của tài liệu $d$
+                \item $\mathbf{w}_q$: vector trọng số của truy vấn $q$
+                \item Dấu chấm ($\cdot$): tích vô hướng hai vector
+                \item $\|\mathbf{w}\|_2$: độ dài Euclid của vector
             \end{itemize}
         \end{column}
         \begin{column}{.50\textwidth}
-            \textbf{Trong đó (giải thích ký hiệu)}\par
-            \vspace{.02cm}
-            \renewcommand{\arraystretch}{0.86}
-            \begin{tabular}{@{}p{1.5cm}p{5.15cm}@{}}
-                \toprule
-                Ký hiệu & Ý nghĩa \\
-                \midrule
-                $t$ & Term thuộc tập từ vựng $V$ \\
-                $d,\; q$ & Tài liệu và câu truy vấn \\
-                $x$ & Đại diện cho tài liệu hoặc truy vấn ($d,q$) \\
-                $N$ & Tổng số tài liệu trong corpus \\
-                $DF(t)$ & Số tài liệu phân biệt chứa term $t$ \\
-                $TF(t,x)$ & Số lần term $t$ xuất hiện trong $x$ \\
-                $IDF(t)$ & Trọng số độ hiếm (smooth IDF) của $t$ \\
-                $w(t,x)$ & Trọng số TF-IDF gốc của term $t$ \\
-                $V$ & Từ vựng đã fit trên corpus (T1 hoặc T2) \\
-                $\mathbf{w}_x,\; \widehat{\mathbf{w}}_x$ & Vector TF-IDF gốc và vector chuẩn hóa L2 \\
-                $\|\cdot\|_2$ & Chuẩn Euclid: $\sqrt{\sum_{t\in V}w(t,x)^2}$ \\
-                $\operatorname{score}(d,q)$ & Độ tương đồng cosine để xếp hạng \\
-                \bottomrule
-            \end{tabular}
+            \textbf{\small Ý nghĩa}
+            \vspace{.06cm}
+            \begin{itemize}\setlength{\itemsep}{2.5pt}\small
+                \item So sánh hướng của hai vector thay vì độ lớn tuyệt đối.
+                \item Cosine càng lớn thì tài liệu càng phù hợp với truy vấn theo mô hình.
+                \item Sắp xếp tài liệu theo điểm giảm dần.
+            \end{itemize}
         \end{column}
     \end{columns}
-    \src{Salton, Wong \& Yang (1975); Manning, Raghavan \& Schütze (2008)}
+
+    \vspace{.16cm}
+    \centering\footnotesize Với hai vector TF-IDF khác $0$, điểm cosine nằm trong khoảng $[0, 1]$.
 \end{frame}
 
-% SLIDE 09: BM25
-\begin{frame}{Mô hình BM25}
-    \scriptsize
-    \textbf{Biểu diễn:} Mô hình xếp hạng theo khung xác suất liên quan (Probabilistic Relevance Framework); cài đặt cụ thể là \textbf{Okapi BM25}. Tài liệu dùng TF, độ dài $|d|$ và thống kê DF corpus; truy vấn dùng tập term phân biệt thuộc $V$ (\term{unique\_query\_terms=True}).
+% SLIDE: MÔ HÌNH OKAPI BM25
+\begin{frame}{Mô hình Okapi BM25}
+    \small
+    BM25 tính điểm phù hợp dựa trên tần suất, độ hiếm của term và độ dài tài liệu.
 
-    \vspace{.04cm}
-    \begin{block}{\scriptsize Công thức Okapi BM25 (tham số mặc định trong code: $k_1 = 1.2$, $b = 0.75$)}
-        \vspace{-.22cm}
+    \vspace{.02cm}
+    \begin{block}{\footnotesize Công thức}
+        \vspace{-.20cm}
+        {\small
         \[
-            IDF_{BM25}(t)=\ln\!\left(1+\frac{N-DF(t)+0.5}{DF(t)+0.5}\right)
-            \qquad\qquad
-            \operatorname{BM25}(d,q)=\sum_{t\in T_q}IDF_{BM25}(t)\cdot
-            \frac{TF(t,d)\,(k_1+1)}{TF(t,d)+k_1\!\left(1-b+b\,\frac{|d|}{\operatorname{avgdl}}\right)}
+            IDF_{BM25}(t) =
+            \ln\!\left(1 + \frac{N - DF(t) + 0.5}{DF(t) + 0.5}\right)
         \]
+        \vspace{-.18cm}
+        \[
+            \operatorname{score}(d,q) =
+            \sum_{t \in T_q} IDF_{BM25}(t)\,
+            \frac{f_{t,d}\,(k_1 + 1)}
+            {f_{t,d} + k_1\!\left(1 - b + b\,\frac{|d|}{\operatorname{avgdl}}\right)}
+        \]
+        }
         \vspace{-.26cm}
     \end{block}
 
-    \vspace{-.04cm}
-    \renewcommand{\arraystretch}{0.86}
+    \vspace{.02cm}
+    \textbf{\footnotesize Chú thích ký hiệu}
     \begin{columns}[T,onlytextwidth]
-        \begin{column}{.48\textwidth}
-            \begin{tabular}{@{}p{1.3cm}p{5.25cm}@{}}
-                \toprule
-                Ký hiệu & Ý nghĩa \\
-                \midrule
-                $d,\; q$ & Tài liệu và câu truy vấn \\
-                $t$ & Term đang xét \\
-                $T_q$ & Tập term phân biệt của query thuộc $V$ \\
-                $TF(t,d)$ & Số lần term $t$ xuất hiện trong $d$ \\
-                $DF(t)$ & Số tài liệu phân biệt chứa term $t$ \\
-                $N$ & Tổng số tài liệu trong corpus \\
-                \bottomrule
-            \end{tabular}
+        \begin{column}{.50\textwidth}
+            \begin{itemize}\setlength{\itemsep}{0.5pt}\scriptsize
+                \item $T_q$: tập term phân biệt trong truy vấn thuộc từ vựng
+                \item $|d|$: độ dài tài liệu sau chọn term
+                \item $\operatorname{avgdl}$: độ dài trung bình của tài liệu
+            \end{itemize}
         \end{column}
-        \begin{column}{.49\textwidth}
-            \begin{tabular}{@{}p{1.6cm}p{5.1cm}@{}}
-                \toprule
-                Ký hiệu & Ý nghĩa \\
-                \midrule
-                $IDF_{BM25}(t)$ & Trọng số độ hiếm (RSJ IDF dương) \\
-                $|d|$ & Độ dài tài liệu (số term trong index) \\
-                $\operatorname{avgdl}$ & Độ dài trung bình tài liệu trong index \\
-                $k_1$ & Tham số điều chỉnh độ bão hòa TF ($1.2$) \\
-                $b$ & Tham số chuẩn hóa độ dài tài liệu ($0.75$) \\
-                $\operatorname{BM25}(d,q)$ & Điểm xếp hạng tài liệu theo truy vấn \\
-                \bottomrule
-            \end{tabular}
+        \begin{column}{.48\textwidth}
+            \begin{itemize}\setlength{\itemsep}{0.5pt}\scriptsize
+                \item $k_1 = 1.2$: tham số điều chỉnh độ bão hòa TF
+                \item $b = 0.75$: tham số điều chỉnh ảnh hưởng của độ dài tài liệu
+            \end{itemize}
         \end{column}
     \end{columns}
+    \vspace{.01cm}
+    \scriptsize Mỗi term phân biệt trong truy vấn được tính một lần.
 
-    \vspace{.03cm}
-    \textbf{Vai trò các thành phần:} \textbf{IDF} ưu tiên term hiếm; \textbf{TF saturation} làm lợi ích biên giảm khi TF tăng; \textbf{length normalization} hiệu chỉnh ảnh hưởng của độ dài tài liệu so với $\operatorname{avgdl}$ (khác cosine chuẩn hóa L2 của TF-IDF).
-    \src{Robertson et al.\ (1995); Robertson \& Zaragoza (2009)}
+    \vspace{.04cm}
+    \textbf{\footnotesize Ý nghĩa}
+    \begin{itemize}\setlength{\itemsep}{1pt}\scriptsize
+        \item \textbf{TF saturation:} khi TF tăng, đóng góp của term tăng chậm dần.
+        \item \textbf{Length normalization:} với cùng TF và IDF, tài liệu dài hơn nhận đóng góp nhỏ hơn ở các tham số đang dùng.
+    \end{itemize}
 \end{frame}
 
-% SLIDE 10: REAL SCORE CALCULATION
-\begin{frame}{Ví dụ tính điểm xếp hạng}
+% SLIDE: TINH CHỈNH THAM SỐ BM25
+\begin{frame}{Tinh chỉnh tham số BM25}
     \small
-    \textbf{LitSearch Q100} --- paper \term{235313967} (DEXPERTS); $N=64.183$, $|d|=98$, $\operatorname{avgdl}=86{,}8037$.
+    Khảo sát các giá trị của $k_1$ và $b$ để lựa chọn tham số phù hợp bằng Grid Search kết hợp 5-fold Cross-validation.
+
+    \vspace{.26cm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.43\textwidth}
+            \begin{block}{\small Grid Search}
+                \vspace{.08cm}
+                \centering
+                \renewcommand{\arraystretch}{1.2}
+                \begin{tabular}{@{}cl@{}}
+                    \toprule
+                    Tham số & Giá trị khảo sát \\
+                    \midrule
+                    $k_1$ & $0.9,\; 1.2,\; 1.5,\; 2.0$ \\
+                    $b$ & $0.3,\; 0.5,\; 0.75,\; 0.9$ \\
+                    \bottomrule
+                \end{tabular}
+                \vspace{.18cm}
+
+                \raggedright\small
+                Tổng cộng \textbf{16 tổ hợp} tham số ($4 \times 4$).\\[3pt]
+                Cấu hình khảo sát: \textbf{T1 + II}.
+                \vspace{.04cm}
+            \end{block}
+        \end{column}
+        \begin{column}{.53\textwidth}
+            \begin{block}{\small 5-fold Cross-validation}
+                \vspace{.06cm}
+                \begin{enumerate}\setlength{\itemsep}{3pt}\small
+                    \item Chia tập truy vấn thành 5 phần.
+                    \item Dùng 4 phần để chọn cặp tham số có MAP@100 cao nhất.
+                    \item Đánh giá cặp tham số đã chọn trên phần truy vấn còn lại.
+                    \item Lặp lại 5 lần, mỗi phần làm tập kiểm tra một lần.
+                \end{enumerate}
+                \vspace{.04cm}
+            \end{block}
+        \end{column}
+    \end{columns}
 
     \vspace{.22cm}
-    \begin{columns}[T,onlytextwidth]
-        \begin{column}{.48\textwidth}
-            \begin{block}{\footnotesize TF-IDF + cosine (E1)}
-                \scriptsize
-                \centering
-                \begin{tabular}{lrrrr}
-                    \toprule
-                    Term & TF$_d$ & DF & $\widehat{w}_d$ & $\widehat{w}_q$\\
-                    \midrule
-                    \term{anti} & 4 & 60 & .37530 & .42937\\
-                    \term{expert} & 9 & 1.329 & .51742 & .52618\\
-                    \bottomrule
-                \end{tabular}
-                \vspace{.1cm}
-                \begin{align*}
-                    \text{anti:} &\; .37530 \times .42937 = .16114 \\
-                    \text{expert:} &\; .51742 \times .52618 = .27226
-                \end{align*}
-                \vspace{-.12cm}
-                \centering Cosine tổng thật: \textbf{0.487400}.\par\vspace{2pt}
-            \end{block}
-        \end{column}
-        \begin{column}{.48\textwidth}
-            \begin{block}{\footnotesize BM25 contribution (E2)}
-                \scriptsize
-                \centering
-                \begin{tabular}{lrrr}
-                    \toprule
-                    Term & TF$_d$ & IDF & Đóng góp\\
-                    \midrule
-                    \term{anti} & 4 & 6.9669 & 11.5326\\
-                    \term{expert} & 9 & 3.8770 & 7.4412\\
-                    \bottomrule
-                \end{tabular}
-                \vspace{.15cm}
-                \[
-                    \text{score}_{BM25} = 29.368890
-                \]
-                \vspace{.05cm}
-                Hai term góp 18.9738 điểm; các term khớp còn lại hoàn tất tổng điểm.
-            \end{block}
-        \end{column}
-    \end{columns}
-
-    \vspace{.2cm}
-    \footnotesize Điểm số của TF-IDF (chuẩn hóa $[0,1]$) và BM25 không cùng thang đo; chỉ so sánh trực tiếp thứ tự xếp hạng và đóng góp tương đối giữa các term.
+    \begin{center}
+        \small\textbf{Việc lựa chọn tham số và đánh giá được thực hiện trên các tập truy vấn riêng trong mỗi fold.}
+    \end{center}
 \end{frame}
 
-% SLIDE 11: RANKING COMPARISON
-\begin{frame}{So sánh kết quả xếp hạng}
+% SLIDE: SO SÁNH HAI MÔ HÌNH XẾP HẠNG
+\begin{frame}{So sánh hai mô hình xếp hạng}
     \small
+    Hai mô hình cùng dựa trên các term xuất hiện trong truy vấn và tài liệu, nhưng khác nhau về cách tính điểm phù hợp.
+
+    \vspace{.20cm}
     \begin{center}
-        \textbf{T1 / II / LitSearch Q100} --- chỉ so rank và AP; score của hai mô hình không cùng thang đo.
+        \renewcommand{\arraystretch}{1.24}
+        \begin{tabular}{p{4.6cm}p{4.1cm}p{4.1cm}}
+            \toprule
+            \textbf{Tiêu chí} & \textbf{VSM (TF-IDF + Cosine)} & \textbf{Okapi BM25} \\
+            \midrule
+            Tần suất term & Log TF & TF saturation \\
+            Độ hiếm term & Standard IDF & BM25 IDF \\
+            Chuẩn hóa & Độ dài vector (L2) & Độ dài tài liệu \\
+            Cách tính điểm & Cosine Similarity & Tổng đóng góp của term \\
+            Tham số tinh chỉnh trong dự án & Không & $k_1,\; b$ \\
+            \bottomrule
+        \end{tabular}
     \end{center}
-    \vspace{.1cm}
-    \begin{columns}[T,onlytextwidth]
-        \begin{column}{.49\textwidth}
-            \textbf{E1 --- TF-IDF + cosine}
-            \vspace{.08cm}
-            \scriptsize
-            \begin{tabular}{@{}r >{\raggedright\arraybackslash}p{4.3cm} r@{}}
-                \toprule
-                Rank & Paper & Score \\
-                \midrule
-                \rowcolor{best!20}1 & \textbf{235313967 --- DEXPERTS} & .487400\\
-                2 & 11492613 --- paper về experts & .405247\\
-                3 & 16954677 --- paper về experts & .369179\\
-                4 & 244117167 --- Toxic Language Detection & .327267\\
-                \bottomrule
-            \end{tabular}
-        \end{column}
-        \begin{column}{.49\textwidth}
-            \textbf{E2 --- BM25}
-            \vspace{.08cm}
-            \scriptsize
-            \begin{tabular}{@{}r >{\raggedright\arraybackslash}p{4.3cm} r@{}}
-                \toprule
-                Rank & Paper & Score \\
-                \midrule
-                \rowcolor{best!20}1 & \textbf{235313967 --- DEXPERTS} & 29.368890\\
-                2 & 248811664 --- Toxic Degeneration & 24.165621\\
-                3 & 244117167 --- Toxic Language Detection & 24.103624\\
-                4 & 248524755 --- paper về toxicity & 22.314345\\
-                \bottomrule
-            \end{tabular}
-        \end{column}
-    \end{columns}
-    \vspace{.28cm}
-    \begin{block}{\footnotesize Nhận xét hiện tại (chưa chốt kết quả)}
-        \scriptsize Cả hai xếp gold paper hạng 1 (AP@100=1); TF-IDF ưu tiên nhiều lần xuất hiện của \term{expert}, trong khi BM25 phân bổ mạnh hơn cho term hiếm như \term{anti}.
-    \end{block}
+
+    \vspace{.20cm}
+    \textbf{\small Ý nghĩa}
+    \begin{itemize}\setlength{\itemsep}{2pt}\small
+        \item VSM đo độ tương đồng giữa hai vector trọng số.
+        \item BM25 hiệu chỉnh trực tiếp ảnh hưởng của tần suất và độ dài tài liệu.
+    \end{itemize}
 \end{frame}
 
 % ========================================
@@ -656,7 +647,6 @@
     \vspace{.18cm}
     \scriptsize
     \textbf{Ý nghĩa trường \& quy ước vị trí:} \term{doc\_id} (mã tài liệu, sắp xếp tăng dần), \term{tf} (số lần $t$ xuất hiện trong tài liệu), \term{positions} (chỉ số bắt đầu từ $0$ trên chuỗi token T1 sau bỏ stopword và stemming, \emph{không} phải offset ký tự). Khi lọc T2, vị trí các term giữ lại \textbf{không} bị đánh số lại. Hai chỉ mục dùng chung $DF$, $|d|$ và $\operatorname{avgdl}$ khi cố định chiến lược term.
-    \src{Manning, Raghavan \& Schütze (2008)}
 \end{frame}
 
 % SLIDE 13: INDEX BUILD ALGORITHM
@@ -982,7 +972,6 @@
             {\fontsize{6.3}{7.5}\selectfont Mẫu số $AP@k$ là $|G_q|$ (tổng judged relevant), \emph{không} phải số relevant tìm được trong top $k$.}
         \end{column}
     \end{columns}
-    \src{Manning, Raghavan \& Schütze (2008)}
 \end{frame}
 
 % SLIDE 19: CRANFIELD RESULT
