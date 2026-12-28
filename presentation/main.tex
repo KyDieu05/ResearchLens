@@ -375,11 +375,11 @@
 \section{Mô hình và công thức xếp hạng}
 
 % SLIDE: VECTOR SPACE MODEL VÀ TF-IDF
-\begin{frame}{Vector Space Model và TF-IDF}
+\begin{frame}[t]{Vector Space Model và TF-IDF}
     \small
-    Tài liệu và truy vấn được biểu diễn dưới dạng vector trong cùng không gian từ vựng. Mỗi chiều của vector là trọng số TF-IDF của một term
+    Trong mô hình VSM, tài liệu và truy vấn được biểu diễn bằng các vector trọng số TF-IDF trong cùng không gian từ vựng
 
-    \vspace{.05cm}
+    \vspace{.10cm}
     \begin{block}{\small Công thức}
         \vspace{.02cm}
         {\centering
@@ -393,10 +393,10 @@
             \vspace{.05cm}
             {\footnotesize $TF(t,x) = 0$ nếu term $t$ không xuất hiện trong $x$. $IDF$ chỉ tính với term thuộc từ vựng, tức $DF(t) > 0$}\par
         }
-        \vspace{.10cm}
+        \vspace{.04cm}
         \raggedright\textbf{\footnotesize Trong đó:}\par
-        \vspace{.03cm}
-        \renewcommand{\arraystretch}{1.15}
+        \vspace{.01cm}
+        \renewcommand{\arraystretch}{1.04}
         {\footnotesize
         \begin{tabular}{@{}p{.49\textwidth}p{.49\textwidth}@{}}
             $t$: term đang xét & $N$: tổng số tài liệu \\
@@ -404,31 +404,31 @@
             $f_{t,x}$: số lần term $t$ xuất hiện trong $x$ & $w_{t,x}$: trọng số TF-IDF \\
         \end{tabular}
         }\par
-        \vspace{.04cm}
+        \vspace{.01cm}
     \end{block}
 
     \vspace{.06cm}
     \textbf{\small Ý nghĩa}
-    \begin{itemize}\setlength{\topsep}{2pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{1.5pt}\footnotesize
+    \begin{itemize}\setlength{\topsep}{1pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{1pt}\footnotesize
         \item Log TF giảm ảnh hưởng của việc lặp lại term nhiều lần
         \item IDF tăng trọng số cho term hiếm và giảm trọng số cho term phổ biến
     \end{itemize}
 \end{frame}
 
 % SLIDE: ĐỘ TƯƠNG ĐỒNG COSINE
-\begin{frame}{Độ tương đồng Cosine}
+\begin{frame}[t]{Độ tương đồng Cosine}
     \small
-    Cosine Similarity đo độ tương đồng giữa vector TF-IDF của tài liệu và truy vấn để xác định điểm xếp hạng
+    Điểm xếp hạng được xác định dựa trên độ tương đồng giữa vector TF-IDF của tài liệu và truy vấn
 
-    \vspace{.06cm}
+    \vspace{.10cm}
     \begin{block}{\small Công thức}
-        \vspace{.01cm}
+        \vspace{.02cm}
         {\centering\Large
             $\operatorname{score}(d,q) =
             \dfrac{\mathbf{w}_d \cdot \mathbf{w}_q}
             {\|\mathbf{w}_d\|_2\,\|\mathbf{w}_q\|_2}$\par
         }
-        \vspace{.10cm}
+        \vspace{.08cm}
         \raggedright\textbf{\footnotesize Trong đó:}\par
         \vspace{.03cm}
         \renewcommand{\arraystretch}{1.15}
@@ -438,40 +438,39 @@
             $\mathbf{w}_q$: vector trọng số của truy vấn $q$ & $\|\mathbf{w}\|_2$: độ dài Euclid của vector \\
         \end{tabular}
         }\par
-        \vspace{.04cm}
+        \vspace{.03cm}
     \end{block}
 
     \vspace{.08cm}
     \textbf{\small Ý nghĩa}
-    \begin{itemize}\setlength{\topsep}{2pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{1.5pt}\footnotesize
+    \begin{itemize}\setlength{\topsep}{2pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{2pt}\footnotesize
         \item So sánh hướng của hai vector thay vì độ lớn tuyệt đối
-        \item Với hai vector TF-IDF khác $0$, điểm cosine nằm trong khoảng $[0, 1]$
-        \item Cosine càng lớn thì tài liệu càng phù hợp với truy vấn theo mô hình
-        \item Sắp xếp tài liệu theo điểm giảm dần
+        \item Điểm tương đồng nằm trong khoảng từ 0 đến 1 khi hai vector khác 0
+        \item Tài liệu có điểm cao hơn được ưu tiên xếp hạng
     \end{itemize}
 \end{frame}
 
 % SLIDE: MÔ HÌNH OKAPI BM25
-\begin{frame}{Mô hình Okapi BM25}
+\begin{frame}[t]{Mô hình Okapi BM25}
     \small
-    BM25 tính điểm phù hợp dựa trên tần suất, độ hiếm của term và độ dài tài liệu
+    BM25 tính điểm tài liệu dựa trên tần suất và độ hiếm của term, đồng thời xét đến độ dài tài liệu
 
-    \vspace{.01cm}
+    \vspace{.10cm}
     \begin{block}{\small Công thức}
         \vspace{0pt}
         {\centering\small
             $IDF_{BM25}(t) =
             \ln\!\left(1 + \dfrac{N - DF(t) + 0.5}{DF(t) + 0.5}\right)$\par
-            \vspace{.06cm}
+            \vspace{.03cm}
             $\operatorname{score}(d,q) =
             \displaystyle\sum_{t \in T_q} IDF_{BM25}(t)\,
             \dfrac{f_{t,d}\,(k_1 + 1)}
             {f_{t,d} + k_1\!\left(1 - b + b\,\dfrac{|d|}{\operatorname{avgdl}}\right)}$\par
         }
-        \vspace{.08cm}
+        \vspace{.03cm}
         \raggedright\textbf{\footnotesize Trong đó:}\par
-        \vspace{.02cm}
-        \renewcommand{\arraystretch}{1.15}
+        \vspace{.01cm}
+        \renewcommand{\arraystretch}{1.02}
         {\scriptsize
         \begin{tabular}{@{}p{.485\textwidth}p{.495\textwidth}@{}}
             $T_q$: tập term phân biệt trong truy vấn thuộc từ vựng &
@@ -481,23 +480,23 @@
             $\operatorname{avgdl}$: độ dài trung bình của tài liệu & \\
         \end{tabular}
         }\par
-        \vspace{.02cm}
+        \vspace{0pt}
     \end{block}
 
-    \vspace{.03cm}
-    \textbf{\footnotesize Ý nghĩa}
-    \begin{itemize}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{0.5pt}\scriptsize
-        \item \textbf{TF saturation:} khi TF tăng, đóng góp của term tăng chậm dần
-        \item \textbf{Length normalization:} với cùng TF và IDF, tài liệu dài hơn nhận đóng góp nhỏ hơn ở các tham số đang dùng
+    \vspace{.05cm}
+    \textbf{\small Ý nghĩa}
+    \begin{itemize}\setlength{\topsep}{1pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{1pt}\footnotesize
+        \item Khi tần suất của term tăng, điểm đóng góp của term tăng chậm dần
+        \item Với cùng tần suất và độ hiếm của term, tài liệu dài hơn nhận điểm đóng góp thấp hơn
     \end{itemize}
 \end{frame}
 
 % SLIDE: TINH CHỈNH THAM SỐ BM25
-\begin{frame}{Tinh chỉnh tham số BM25}
+\begin{frame}[t]{Tinh chỉnh tham số BM25}
     \small
-    Khảo sát các giá trị của $k_1$ và $b$ để lựa chọn tham số phù hợp bằng Grid Search kết hợp 5-fold Cross-validation
+    Sử dụng Grid Search kết hợp 5-fold Cross-validation để lựa chọn tham số phù hợp cho mô hình BM25
 
-    \vspace{.34cm}
+    \vspace{.10cm}
     \begin{columns}[T,onlytextwidth]
         \begin{column}{.43\textwidth}
             \begin{block}{\small Grid Search}
