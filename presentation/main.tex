@@ -379,38 +379,47 @@
     \small
     Tài liệu và truy vấn được biểu diễn dưới dạng vector trong cùng không gian từ vựng. Mỗi chiều của vector là trọng số TF-IDF của một term.
 
-    \vspace{.10cm}
-    \begin{columns}[T,onlytextwidth]
-        \begin{column}{.49\textwidth}
-            \begin{block}{\footnotesize Công thức}
-                \vspace{-.20cm}
-                \begin{align*}
-                    TF(t,x) &= 1 + \ln(f_{t,x}) \\[1pt]
-                    IDF(t) &= \ln\frac{N}{DF(t)} \\[1pt]
-                    w_{t,x} &= TF(t,x) \cdot IDF(t)
-                \end{align*}
-                \vspace{-.26cm}
-            \end{block}
+    \vspace{.05cm}
+    \begin{block}{\small Công thức}
+        \vspace{.02cm}
+        {\centering
+            {\normalsize
+            $TF(t,x) = 1 + \ln(f_{t,x})$
+            \qquad\quad
+            $IDF(t) = \ln\dfrac{N}{DF(t)}$
+            \qquad\quad
+            $w_{t,x} = TF(t,x) \cdot IDF(t)$
+            }\par
             \vspace{.05cm}
-            \scriptsize $TF(t,x) = 0$ nếu term $t$ không xuất hiện trong $x$. $IDF$ chỉ tính với term thuộc từ vựng, tức $DF(t) > 0$.
-        \end{column}
-        \begin{column}{.46\textwidth}
-            \textbf{\footnotesize Chú thích ký hiệu}
-            \vspace{.04cm}
-            \begin{itemize}\setlength{\itemsep}{1.5pt}\footnotesize
-                \item $t$: term đang xét
-                \item $x$: tài liệu $d$ hoặc truy vấn $q$
-                \item $f_{t,x}$: số lần term $t$ xuất hiện trong $x$
-                \item $N$: tổng số tài liệu
-                \item $DF(t)$: số tài liệu chứa term $t$
-                \item $w_{t,x}$: trọng số TF-IDF
-            \end{itemize}
-        \end{column}
-    \end{columns}
+            {\footnotesize $TF(t,x) = 0$ nếu term $t$ không xuất hiện trong $x$. $IDF$ chỉ tính với term thuộc từ vựng, tức $DF(t) > 0$.}\par
+        }
+        \vspace{.06cm}
+        {\color{primary!30}\hrule height 0.5pt}
+        \vspace{.08cm}
+        \raggedright\textbf{\footnotesize Trong đó}\par
+        \vspace{.02cm}
+        \begin{columns}[T,onlytextwidth]
+            \begin{column}{.48\textwidth}\vspace{0pt}
+                \begin{itemize}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{1pt}\footnotesize
+                    \item $t$: term đang xét
+                    \item $x$: tài liệu $d$ hoặc truy vấn $q$
+                    \item $f_{t,x}$: số lần term $t$ xuất hiện trong $x$
+                \end{itemize}
+            \end{column}
+            \begin{column}{.48\textwidth}\vspace{0pt}
+                \begin{itemize}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{1pt}\footnotesize
+                    \item $N$: tổng số tài liệu
+                    \item $DF(t)$: số tài liệu chứa term $t$
+                    \item $w_{t,x}$: trọng số TF-IDF
+                \end{itemize}
+            \end{column}
+        \end{columns}
+        \vspace{.03cm}
+    \end{block}
 
-    \vspace{.14cm}
-    \textbf{\footnotesize Ý nghĩa}
-    \begin{itemize}\setlength{\itemsep}{1.5pt}\footnotesize
+    \vspace{.06cm}
+    \textbf{\small Ý nghĩa}
+    \begin{itemize}\setlength{\topsep}{2pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{1.5pt}\footnotesize
         \item Log TF giảm ảnh hưởng của việc lặp lại term nhiều lần.
         \item IDF tăng trọng số cho term hiếm và giảm trọng số cho term phổ biến.
     \end{itemize}
@@ -421,45 +430,44 @@
     \small
     Cosine Similarity đo độ tương đồng giữa vector TF-IDF của tài liệu và truy vấn để xác định điểm xếp hạng.
 
-    \vspace{.18cm}
-    \begin{center}
-        \begin{minipage}{.66\textwidth}
-            \begin{block}{\footnotesize Công thức}
-                \vspace{-.14cm}
-                \[
-                    \operatorname{score}(d,q) =
-                    \frac{\mathbf{w}_d \cdot \mathbf{w}_q}
-                    {\|\mathbf{w}_d\|_2\,\|\mathbf{w}_q\|_2}
-                \]
-                \vspace{-.20cm}
-            \end{block}
-        \end{minipage}
-    \end{center}
+    \vspace{.06cm}
+    \begin{block}{\small Công thức}
+        \vspace{.01cm}
+        {\centering\Large
+            $\operatorname{score}(d,q) =
+            \dfrac{\mathbf{w}_d \cdot \mathbf{w}_q}
+            {\|\mathbf{w}_d\|_2\,\|\mathbf{w}_q\|_2}$\par
+        }
+        \vspace{.06cm}
+        {\color{primary!30}\hrule height 0.5pt}
+        \vspace{.08cm}
+        \raggedright\textbf{\footnotesize Trong đó}\par
+        \vspace{.02cm}
+        \begin{columns}[T,onlytextwidth]
+            \begin{column}{.48\textwidth}\vspace{0pt}
+                \begin{itemize}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{1pt}\footnotesize
+                    \item $\mathbf{w}_d$: vector trọng số của tài liệu $d$
+                    \item $\mathbf{w}_q$: vector trọng số của truy vấn $q$
+                \end{itemize}
+            \end{column}
+            \begin{column}{.48\textwidth}\vspace{0pt}
+                \begin{itemize}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{1pt}\footnotesize
+                    \item Dấu chấm ($\cdot$): tích vô hướng hai vector
+                    \item $\|\mathbf{w}\|_2$: độ dài Euclid của vector
+                \end{itemize}
+            \end{column}
+        \end{columns}
+        \vspace{.03cm}
+    \end{block}
 
-    \vspace{.14cm}
-    \begin{columns}[T,onlytextwidth]
-        \begin{column}{.46\textwidth}
-            \textbf{\small Chú thích ký hiệu}
-            \vspace{.06cm}
-            \begin{itemize}\setlength{\itemsep}{2.5pt}\small
-                \item $\mathbf{w}_d$: vector trọng số của tài liệu $d$
-                \item $\mathbf{w}_q$: vector trọng số của truy vấn $q$
-                \item Dấu chấm ($\cdot$): tích vô hướng hai vector
-                \item $\|\mathbf{w}\|_2$: độ dài Euclid của vector
-            \end{itemize}
-        \end{column}
-        \begin{column}{.50\textwidth}
-            \textbf{\small Ý nghĩa}
-            \vspace{.06cm}
-            \begin{itemize}\setlength{\itemsep}{2.5pt}\small
-                \item So sánh hướng của hai vector thay vì độ lớn tuyệt đối.
-                \item Cosine càng lớn thì tài liệu càng phù hợp với truy vấn theo mô hình.
-                \item Sắp xếp tài liệu theo điểm giảm dần.
-            \end{itemize}
-        \end{column}
-    \end{columns}
-
-    \vspace{.16cm}
+    \vspace{.08cm}
+    \textbf{\small Ý nghĩa}
+    \begin{itemize}\setlength{\topsep}{2pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{1.5pt}\footnotesize
+        \item So sánh hướng của hai vector thay vì độ lớn tuyệt đối.
+        \item Cosine càng lớn thì tài liệu càng phù hợp với truy vấn theo mô hình.
+        \item Sắp xếp tài liệu theo điểm giảm dần.
+    \end{itemize}
+    \vspace{.06cm}
     \centering\footnotesize Với hai vector TF-IDF khác $0$, điểm cosine nằm trong khoảng $[0, 1]$.
 \end{frame}
 
@@ -468,48 +476,40 @@
     \small
     BM25 tính điểm phù hợp dựa trên tần suất, độ hiếm của term và độ dài tài liệu.
 
-    \vspace{.02cm}
-    \begin{block}{\footnotesize Công thức}
-        \vspace{-.20cm}
-        {\small
-        \[
-            IDF_{BM25}(t) =
-            \ln\!\left(1 + \frac{N - DF(t) + 0.5}{DF(t) + 0.5}\right)
-        \]
-        \vspace{-.18cm}
-        \[
-            \operatorname{score}(d,q) =
-            \sum_{t \in T_q} IDF_{BM25}(t)\,
-            \frac{f_{t,d}\,(k_1 + 1)}
-            {f_{t,d} + k_1\!\left(1 - b + b\,\frac{|d|}{\operatorname{avgdl}}\right)}
-        \]
+    \vspace{.01cm}
+    \begin{block}{\small Công thức}
+        \vspace{0pt}
+        {\centering\small
+            $IDF_{BM25}(t) =
+            \ln\!\left(1 + \dfrac{N - DF(t) + 0.5}{DF(t) + 0.5}\right)$\par
+            \vspace{.06cm}
+            $\operatorname{score}(d,q) =
+            \displaystyle\sum_{t \in T_q} IDF_{BM25}(t)\,
+            \dfrac{f_{t,d}\,(k_1 + 1)}
+            {f_{t,d} + k_1\!\left(1 - b + b\,\dfrac{|d|}{\operatorname{avgdl}}\right)}$\par
         }
-        \vspace{-.26cm}
+        \vspace{.04cm}
+        {\color{primary!30}\hrule height 0.5pt}
+        \vspace{.06cm}
+        \raggedright\textbf{\footnotesize Trong đó}\par
+        \vspace{.02cm}
+        \renewcommand{\arraystretch}{1.12}
+        {\scriptsize
+        \begin{tabular}{@{}p{.485\textwidth}p{.495\textwidth}@{}}
+            \textbullet\ $T_q$: tập term phân biệt trong truy vấn thuộc từ vựng &
+            \textbullet\ $k_1 = 1.2$: tham số điều chỉnh độ bão hòa TF \\
+            \textbullet\ $|d|$: độ dài tài liệu sau chọn term &
+            \textbullet\ $b = 0.75$: tham số điều chỉnh ảnh hưởng của độ dài tài liệu \\
+            \textbullet\ $\operatorname{avgdl}$: độ dài trung bình của tài liệu &
+            \textit{Mỗi term phân biệt trong truy vấn được tính một lần.} \\
+        \end{tabular}
+        }\par
+        \vspace{.02cm}
     \end{block}
 
-    \vspace{.02cm}
-    \textbf{\footnotesize Chú thích ký hiệu}
-    \begin{columns}[T,onlytextwidth]
-        \begin{column}{.50\textwidth}
-            \begin{itemize}\setlength{\itemsep}{0.5pt}\scriptsize
-                \item $T_q$: tập term phân biệt trong truy vấn thuộc từ vựng
-                \item $|d|$: độ dài tài liệu sau chọn term
-                \item $\operatorname{avgdl}$: độ dài trung bình của tài liệu
-            \end{itemize}
-        \end{column}
-        \begin{column}{.48\textwidth}
-            \begin{itemize}\setlength{\itemsep}{0.5pt}\scriptsize
-                \item $k_1 = 1.2$: tham số điều chỉnh độ bão hòa TF
-                \item $b = 0.75$: tham số điều chỉnh ảnh hưởng của độ dài tài liệu
-            \end{itemize}
-        \end{column}
-    \end{columns}
-    \vspace{.01cm}
-    \scriptsize Mỗi term phân biệt trong truy vấn được tính một lần.
-
-    \vspace{.04cm}
+    \vspace{.03cm}
     \textbf{\footnotesize Ý nghĩa}
-    \begin{itemize}\setlength{\itemsep}{1pt}\scriptsize
+    \begin{itemize}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{0.5pt}\scriptsize
         \item \textbf{TF saturation:} khi TF tăng, đóng góp của term tăng chậm dần.
         \item \textbf{Length normalization:} với cùng TF và IDF, tài liệu dài hơn nhận đóng góp nhỏ hơn ở các tham số đang dùng.
     \end{itemize}
