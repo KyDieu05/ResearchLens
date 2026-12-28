@@ -377,7 +377,7 @@
 % SLIDE: VECTOR SPACE MODEL VÀ TF-IDF
 \begin{frame}{Vector Space Model và TF-IDF}
     \small
-    Tài liệu và truy vấn được biểu diễn dưới dạng vector trong cùng không gian từ vựng. Mỗi chiều của vector là trọng số TF-IDF của một term.
+    Tài liệu và truy vấn được biểu diễn dưới dạng vector trong cùng không gian từ vựng. Mỗi chiều của vector là trọng số TF-IDF của một term
 
     \vspace{.05cm}
     \begin{block}{\small Công thức}
@@ -391,44 +391,34 @@
             $w_{t,x} = TF(t,x) \cdot IDF(t)$
             }\par
             \vspace{.05cm}
-            {\footnotesize $TF(t,x) = 0$ nếu term $t$ không xuất hiện trong $x$. $IDF$ chỉ tính với term thuộc từ vựng, tức $DF(t) > 0$.}\par
+            {\footnotesize $TF(t,x) = 0$ nếu term $t$ không xuất hiện trong $x$. $IDF$ chỉ tính với term thuộc từ vựng, tức $DF(t) > 0$}\par
         }
-        \vspace{.06cm}
-        {\color{primary!30}\hrule height 0.5pt}
-        \vspace{.08cm}
-        \raggedright\textbf{\footnotesize Trong đó}\par
-        \vspace{.02cm}
-        \begin{columns}[T,onlytextwidth]
-            \begin{column}{.48\textwidth}\vspace{0pt}
-                \begin{itemize}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{1pt}\footnotesize
-                    \item $t$: term đang xét
-                    \item $x$: tài liệu $d$ hoặc truy vấn $q$
-                    \item $f_{t,x}$: số lần term $t$ xuất hiện trong $x$
-                \end{itemize}
-            \end{column}
-            \begin{column}{.48\textwidth}\vspace{0pt}
-                \begin{itemize}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{1pt}\footnotesize
-                    \item $N$: tổng số tài liệu
-                    \item $DF(t)$: số tài liệu chứa term $t$
-                    \item $w_{t,x}$: trọng số TF-IDF
-                \end{itemize}
-            \end{column}
-        \end{columns}
+        \vspace{.10cm}
+        \raggedright\textbf{\footnotesize Trong đó:}\par
         \vspace{.03cm}
+        \renewcommand{\arraystretch}{1.15}
+        {\footnotesize
+        \begin{tabular}{@{}p{.49\textwidth}p{.49\textwidth}@{}}
+            $t$: term đang xét & $N$: tổng số tài liệu \\
+            $x$: tài liệu $d$ hoặc truy vấn $q$ & $DF(t)$: số tài liệu chứa term $t$ \\
+            $f_{t,x}$: số lần term $t$ xuất hiện trong $x$ & $w_{t,x}$: trọng số TF-IDF \\
+        \end{tabular}
+        }\par
+        \vspace{.04cm}
     \end{block}
 
     \vspace{.06cm}
     \textbf{\small Ý nghĩa}
     \begin{itemize}\setlength{\topsep}{2pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{1.5pt}\footnotesize
-        \item Log TF giảm ảnh hưởng của việc lặp lại term nhiều lần.
-        \item IDF tăng trọng số cho term hiếm và giảm trọng số cho term phổ biến.
+        \item Log TF giảm ảnh hưởng của việc lặp lại term nhiều lần
+        \item IDF tăng trọng số cho term hiếm và giảm trọng số cho term phổ biến
     \end{itemize}
 \end{frame}
 
 % SLIDE: ĐỘ TƯƠNG ĐỒNG COSINE
 \begin{frame}{Độ tương đồng Cosine}
     \small
-    Cosine Similarity đo độ tương đồng giữa vector TF-IDF của tài liệu và truy vấn để xác định điểm xếp hạng.
+    Cosine Similarity đo độ tương đồng giữa vector TF-IDF của tài liệu và truy vấn để xác định điểm xếp hạng
 
     \vspace{.06cm}
     \begin{block}{\small Công thức}
@@ -438,43 +428,33 @@
             \dfrac{\mathbf{w}_d \cdot \mathbf{w}_q}
             {\|\mathbf{w}_d\|_2\,\|\mathbf{w}_q\|_2}$\par
         }
-        \vspace{.06cm}
-        {\color{primary!30}\hrule height 0.5pt}
-        \vspace{.08cm}
-        \raggedright\textbf{\footnotesize Trong đó}\par
-        \vspace{.02cm}
-        \begin{columns}[T,onlytextwidth]
-            \begin{column}{.48\textwidth}\vspace{0pt}
-                \begin{itemize}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{1pt}\footnotesize
-                    \item $\mathbf{w}_d$: vector trọng số của tài liệu $d$
-                    \item $\mathbf{w}_q$: vector trọng số của truy vấn $q$
-                \end{itemize}
-            \end{column}
-            \begin{column}{.48\textwidth}\vspace{0pt}
-                \begin{itemize}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{1pt}\footnotesize
-                    \item Dấu chấm ($\cdot$): tích vô hướng hai vector
-                    \item $\|\mathbf{w}\|_2$: độ dài Euclid của vector
-                \end{itemize}
-            \end{column}
-        \end{columns}
+        \vspace{.10cm}
+        \raggedright\textbf{\footnotesize Trong đó:}\par
         \vspace{.03cm}
+        \renewcommand{\arraystretch}{1.15}
+        {\footnotesize
+        \begin{tabular}{@{}p{.49\textwidth}p{.49\textwidth}@{}}
+            $\mathbf{w}_d$: vector trọng số của tài liệu $d$ & Dấu chấm ($\cdot$): tích vô hướng hai vector \\
+            $\mathbf{w}_q$: vector trọng số của truy vấn $q$ & $\|\mathbf{w}\|_2$: độ dài Euclid của vector \\
+        \end{tabular}
+        }\par
+        \vspace{.04cm}
     \end{block}
 
     \vspace{.08cm}
     \textbf{\small Ý nghĩa}
     \begin{itemize}\setlength{\topsep}{2pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{1.5pt}\footnotesize
-        \item So sánh hướng của hai vector thay vì độ lớn tuyệt đối.
-        \item Cosine càng lớn thì tài liệu càng phù hợp với truy vấn theo mô hình.
-        \item Sắp xếp tài liệu theo điểm giảm dần.
+        \item So sánh hướng của hai vector thay vì độ lớn tuyệt đối
+        \item Với hai vector TF-IDF khác $0$, điểm cosine nằm trong khoảng $[0, 1]$
+        \item Cosine càng lớn thì tài liệu càng phù hợp với truy vấn theo mô hình
+        \item Sắp xếp tài liệu theo điểm giảm dần
     \end{itemize}
-    \vspace{.06cm}
-    \centering\footnotesize Với hai vector TF-IDF khác $0$, điểm cosine nằm trong khoảng $[0, 1]$.
 \end{frame}
 
 % SLIDE: MÔ HÌNH OKAPI BM25
 \begin{frame}{Mô hình Okapi BM25}
     \small
-    BM25 tính điểm phù hợp dựa trên tần suất, độ hiếm của term và độ dài tài liệu.
+    BM25 tính điểm phù hợp dựa trên tần suất, độ hiếm của term và độ dài tài liệu
 
     \vspace{.01cm}
     \begin{block}{\small Công thức}
@@ -488,20 +468,17 @@
             \dfrac{f_{t,d}\,(k_1 + 1)}
             {f_{t,d} + k_1\!\left(1 - b + b\,\dfrac{|d|}{\operatorname{avgdl}}\right)}$\par
         }
-        \vspace{.04cm}
-        {\color{primary!30}\hrule height 0.5pt}
-        \vspace{.06cm}
-        \raggedright\textbf{\footnotesize Trong đó}\par
+        \vspace{.08cm}
+        \raggedright\textbf{\footnotesize Trong đó:}\par
         \vspace{.02cm}
-        \renewcommand{\arraystretch}{1.12}
+        \renewcommand{\arraystretch}{1.15}
         {\scriptsize
         \begin{tabular}{@{}p{.485\textwidth}p{.495\textwidth}@{}}
-            \textbullet\ $T_q$: tập term phân biệt trong truy vấn thuộc từ vựng &
-            \textbullet\ $k_1 = 1.2$: tham số điều chỉnh độ bão hòa TF \\
-            \textbullet\ $|d|$: độ dài tài liệu sau chọn term &
-            \textbullet\ $b = 0.75$: tham số điều chỉnh ảnh hưởng của độ dài tài liệu \\
-            \textbullet\ $\operatorname{avgdl}$: độ dài trung bình của tài liệu &
-            \textit{Mỗi term phân biệt trong truy vấn được tính một lần.} \\
+            $T_q$: tập term phân biệt trong truy vấn thuộc từ vựng &
+            $k_1 = 1.2$: tham số điều chỉnh độ bão hòa TF \\
+            $|d|$: độ dài tài liệu sau chọn term &
+            $b = 0.75$: tham số điều chỉnh ảnh hưởng của độ dài tài liệu \\
+            $\operatorname{avgdl}$: độ dài trung bình của tài liệu & \\
         \end{tabular}
         }\par
         \vspace{.02cm}
@@ -510,17 +487,17 @@
     \vspace{.03cm}
     \textbf{\footnotesize Ý nghĩa}
     \begin{itemize}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\itemsep}{0.5pt}\scriptsize
-        \item \textbf{TF saturation:} khi TF tăng, đóng góp của term tăng chậm dần.
-        \item \textbf{Length normalization:} với cùng TF và IDF, tài liệu dài hơn nhận đóng góp nhỏ hơn ở các tham số đang dùng.
+        \item \textbf{TF saturation:} khi TF tăng, đóng góp của term tăng chậm dần
+        \item \textbf{Length normalization:} với cùng TF và IDF, tài liệu dài hơn nhận đóng góp nhỏ hơn ở các tham số đang dùng
     \end{itemize}
 \end{frame}
 
 % SLIDE: TINH CHỈNH THAM SỐ BM25
 \begin{frame}{Tinh chỉnh tham số BM25}
     \small
-    Khảo sát các giá trị của $k_1$ và $b$ để lựa chọn tham số phù hợp bằng Grid Search kết hợp 5-fold Cross-validation.
+    Khảo sát các giá trị của $k_1$ và $b$ để lựa chọn tham số phù hợp bằng Grid Search kết hợp 5-fold Cross-validation
 
-    \vspace{.26cm}
+    \vspace{.34cm}
     \begin{columns}[T,onlytextwidth]
         \begin{column}{.43\textwidth}
             \begin{block}{\small Grid Search}
@@ -531,65 +508,30 @@
                     \toprule
                     Tham số & Giá trị khảo sát \\
                     \midrule
-                    $k_1$ & $0.9,\; 1.2,\; 1.5,\; 2.0$ \\
-                    $b$ & $0.3,\; 0.5,\; 0.75,\; 0.9$ \\
+                    $k_1$ & $[0.9,\; 1.2,\; 1.5,\; 2.0]$ \\
+                    $b$ & $[0.3,\; 0.5,\; 0.75,\; 0.9]$ \\
                     \bottomrule
                 \end{tabular}
                 \vspace{.18cm}
 
-                \raggedright\small
-                Tổng cộng \textbf{16 tổ hợp} tham số ($4 \times 4$).\\[3pt]
-                Cấu hình khảo sát: \textbf{T1 + II}.
-                \vspace{.04cm}
+                \centering\small
+                Tổng cộng \textbf{16 tổ hợp} tham số ($4 \times 4$)
+                \vspace{.06cm}
             \end{block}
         \end{column}
         \begin{column}{.53\textwidth}
             \begin{block}{\small 5-fold Cross-validation}
                 \vspace{.06cm}
                 \begin{enumerate}\setlength{\itemsep}{3pt}\small
-                    \item Chia tập truy vấn thành 5 phần.
-                    \item Dùng 4 phần để chọn cặp tham số có MAP@100 cao nhất.
-                    \item Đánh giá cặp tham số đã chọn trên phần truy vấn còn lại.
-                    \item Lặp lại 5 lần, mỗi phần làm tập kiểm tra một lần.
+                    \item Chia tập truy vấn thành 5 phần
+                    \item Dùng 4 phần để chọn cặp tham số có MAP@100 cao nhất
+                    \item Đánh giá cặp tham số đã chọn trên phần truy vấn còn lại
+                    \item Lặp lại 5 lần, mỗi phần làm tập kiểm tra một lần
                 \end{enumerate}
                 \vspace{.04cm}
             \end{block}
         \end{column}
     \end{columns}
-
-    \vspace{.22cm}
-    \begin{center}
-        \small\textbf{Việc lựa chọn tham số và đánh giá được thực hiện trên các tập truy vấn riêng trong mỗi fold.}
-    \end{center}
-\end{frame}
-
-% SLIDE: SO SÁNH HAI MÔ HÌNH XẾP HẠNG
-\begin{frame}{So sánh hai mô hình xếp hạng}
-    \small
-    Hai mô hình cùng dựa trên các term xuất hiện trong truy vấn và tài liệu, nhưng khác nhau về cách tính điểm phù hợp.
-
-    \vspace{.20cm}
-    \begin{center}
-        \renewcommand{\arraystretch}{1.24}
-        \begin{tabular}{p{4.6cm}p{4.1cm}p{4.1cm}}
-            \toprule
-            \textbf{Tiêu chí} & \textbf{VSM (TF-IDF + Cosine)} & \textbf{Okapi BM25} \\
-            \midrule
-            Tần suất term & Log TF & TF saturation \\
-            Độ hiếm term & Standard IDF & BM25 IDF \\
-            Chuẩn hóa & Độ dài vector (L2) & Độ dài tài liệu \\
-            Cách tính điểm & Cosine Similarity & Tổng đóng góp của term \\
-            Tham số tinh chỉnh trong dự án & Không & $k_1,\; b$ \\
-            \bottomrule
-        \end{tabular}
-    \end{center}
-
-    \vspace{.20cm}
-    \textbf{\small Ý nghĩa}
-    \begin{itemize}\setlength{\itemsep}{2pt}\small
-        \item VSM đo độ tương đồng giữa hai vector trọng số.
-        \item BM25 hiệu chỉnh trực tiếp ảnh hưởng của tần suất và độ dài tài liệu.
-    \end{itemize}
 \end{frame}
 
 % ========================================
