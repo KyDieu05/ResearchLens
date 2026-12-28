@@ -818,33 +818,35 @@
             \end{tabular}
             \vspace{.2cm}
 
-            \footnotesize Tổng cộng 16 cấu hình (8 trên Cranfield, 8 trên LitSearch).
+            \footnotesize Thực hiện 8 cấu hình trên mỗi corpus, tổng cộng 16 thí nghiệm.
         \end{column}
         \begin{column}{.49\textwidth}
-            \textbf{Protocol đánh giá}
+            \textbf{Quy trình đánh giá}
             \begin{itemize}\setlength{\itemsep}{2pt}\footnotesize
-                \item Mỗi truy vấn trả tối đa $k=100$ tài liệu có điểm dương; hòa điểm sắp tăng dần theo \term{doc\_id}.
-                \item Nhãn nhị phân: Cranfield $1..4$ liên quan ($-1$ không liên quan); LitSearch $\text{relevance} > 0$.
-                \item Tính trung bình trên toàn bộ truy vấn (225 Cranfield, 597 LitSearch); truy vấn thiếu/rỗng nhận $0.0$.
-                \item Cài đặt trực tiếp bộ đánh giá (đã đối chiếu với \term{pytrec\_eval}); kiểm tra danh sách kết quả không chứa ID trùng lặp.
-                \item Dùng cutoff cố định $k=100$ cho \textbf{MAP@100, P@100, R@100, F1@100}.
+                \item Đánh giá độc lập trên từng corpus: 225 truy vấn Cranfield và 597 truy vấn LitSearch
+                \item Mỗi truy vấn trả tối đa 100 tài liệu có điểm dương
+                \item Nhãn liên quan: Cranfield từ 1 đến 4; LitSearch có $\text{relevance} > 0$
+                \item Truy vấn không có kết quả nhận điểm 0
+                \item Tính trung bình các độ đo trên toàn bộ truy vấn của từng corpus
             \end{itemize}
         \end{column}
     \end{columns}
-    \vspace{.12cm}
+    \vspace{.18cm}
     \begin{center}
         \begin{tikzpicture}[
-            box/.style={draw=primary, fill=primary!7, rounded corners, minimum height=.64cm,
-                text width=2.9cm, align=center, font=\scriptsize, inner sep=2.5pt},
+            box/.style={draw=primary, fill=primary!7, rounded corners, minimum height=.72cm,
+                text width=3.9cm, align=center, font=\scriptsize, inner sep=3pt},
+            eval/.style={draw=best!80!black, fill=best!15, rounded corners, minimum height=.58cm,
+                text width=10.6cm, align=center, font=\scriptsize, inner sep=3pt},
             arrow/.style={-{Stealth[length=2mm]}, thick, draw=primary}
         ]
-            \node[box] (a) at (-5.25,0) {Cô lập T1 vs T2\\(giữ II, ranker)};
-            \node[box, text width=3.05cm] (b) at (-1.7,0) {Cô lập TF-IDF/BM25\\(giữ T1/T2, II)};
-            \node[box] (c) at (1.85,0) {Cô lập II vs PII\\(giữ term, ranker)};
-            \node[box, fill=best!15, draw=best!80!black, text width=3.15cm] (d) at (5.35,0) {Đo MAP@100,\\P@100, R@100, F1@100};
-            \draw[arrow](a.east)--(b.west);
-            \draw[arrow](b.east)--(c.west);
-            \draw[arrow](c.east)--(d.west);
+            \node[box] (a) at (-4.4, 1.05) {\textbf{So sánh T1 và T2}\\Giữ nguyên II và ranker};
+            \node[box] (b) at (0, 1.05) {\textbf{So sánh TF-IDF và BM25}\\Giữ nguyên term và II};
+            \node[box] (c) at (4.4, 1.05) {\textbf{So sánh II và PII}\\Giữ nguyên term và ranker};
+            \node[eval] (d) at (0, -0.05) {Đánh giá bằng \textbf{MAP@100, P@100, R@100, F1@100}};
+            \draw[arrow] (a.south) -- (a.south |- d.north);
+            \draw[arrow] (b.south) -- (d.north);
+            \draw[arrow] (c.south) -- (c.south |- d.north);
         \end{tikzpicture}
     \end{center}
 \end{frame}
