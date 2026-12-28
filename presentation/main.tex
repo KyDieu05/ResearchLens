@@ -866,8 +866,9 @@
                 \vspace{-.36cm}
             \end{block}
             \vspace{-.08cm}
-            \renewcommand{\arraystretch}{0.92}
-            \begin{tabular}{@{}p{1.45cm}p{5.15cm}@{}}
+            \renewcommand{\arraystretch}{0.95}
+            {\fontsize{6.3}{7.6}\selectfont
+            \begin{tabular}{@{}p{1.25cm}p{5.45cm}@{}}
                 \toprule
                 Ký hiệu & Ý nghĩa \\
                 \midrule
@@ -876,9 +877,11 @@
                 $G_q$ & Tập tài liệu liên quan theo qrels \\
                 $|A_{q,k}\cap G_q|$ & Số tài liệu liên quan trong top $k$ \\
                 $P@k,\; R@k$ & Độ chính xác tại $k$; độ phủ tại $k$ \\
-                $F1@k,\; M$ & Trung bình điều hòa ($P@k, R@k, F1@k$) \\
+                $F1@k$ & Trung bình điều hòa của Precision và Recall \\
+                $\overline{M}$ & Giá trị trung bình của độ đo $M$ trên toàn bộ truy vấn \\
                 \bottomrule
             \end{tabular}
+            }\par
             \vspace{.03cm}
 
             {\fontsize{6.3}{7.5}\selectfont Mẫu số $P@k$ cố định là $k=100$. Nếu danh sách rỗng hoặc mẫu $=0$, trả $0$. $F1@k$ tính từng query trước khi lấy trung bình.}
