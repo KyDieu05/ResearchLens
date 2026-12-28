@@ -826,7 +826,7 @@
                 \item Mỗi truy vấn trả tối đa $k=100$ tài liệu có điểm dương; hòa điểm sắp tăng dần theo \term{doc\_id}.
                 \item Nhãn nhị phân: Cranfield $1..4$ liên quan ($-1$ không liên quan); LitSearch $\text{relevance} > 0$.
                 \item Tính trung bình trên toàn bộ truy vấn (225 Cranfield, 597 LitSearch); truy vấn thiếu/rỗng nhận $0.0$.
-                \item Cài đặt trực tiếp bộ đánh giá (đã đối chiếu với \term{pytrec\_eval}); loại trùng ID.
+                \item Cài đặt trực tiếp bộ đánh giá (đã đối chiếu với \term{pytrec\_eval}); kiểm tra danh sách kết quả không chứa ID trùng lặp.
                 \item Dùng cutoff cố định $k=100$ cho \textbf{MAP@100, P@100, R@100, F1@100}.
             \end{itemize}
         \end{column}
@@ -973,14 +973,15 @@
                 ``...broadcast interviews on TV or radio?''\\[4pt]
                 \textbf{Gold hạng 1:} 232185439\\
                 MEDIASUM: A Large-scale Media Interview Dataset for Dialogue Summarization\\[4pt]
-                BM25 score / AP: \textbf{31.293606 / 1.0}\\[5pt]
+                BM25 score / AP@100: \textbf{31.295492 / 1.0} (1/1 gold)\\[5pt]
                 \begin{tabular}{lr}
                     \toprule
                     Term & Đóng góp BM25 \\
                     \midrule
-                    \term{interview} & 10.5689\\
-                    \term{radio} & 7.1807\\
-                    \term{summar} & 5.4123\\
+                    \term{interview} & 10.5694\\
+                    \term{radio} & 7.1815\\
+                    \term{summar} & 5.4126\\
+                    \term{dialogu} & 5.1523\\
                     \bottomrule
                 \end{tabular}
             \end{block}
@@ -991,21 +992,22 @@
                 ``...autocomplete conditioned on user intent?''\\[4pt]
                 \textbf{Gold hạng 1:} 233231544\\
                 IGA: An Intent-Guided Authoring Assistant\\[4pt]
-                BM25 score / AP: \textbf{34.806213 / 1.0}\\[5pt]
+                BM25 score / AP@100: \textbf{34.808811 / 1.0} (1/1 gold)\\[5pt]
                 \begin{tabular}{lr}
                     \toprule
                     Term & Đóng góp BM25 \\
                     \midrule
-                    \term{autocomplet} & 7.8590\\
-                    \term{assist} & 7.2053\\
-                    \term{intent} & 6.6143\\
+                    \term{autocomplet} & 7.8600\\
+                    \term{assist} & 7.2056\\
+                    \term{write} & 6.9463\\
+                    \term{intent} & 6.6147\\
                     \bottomrule
                 \end{tabular}
             \end{block}
         \end{column}
     \end{columns}
-    \vspace{.25cm}
-    \small Cả hai query chỉ có một gold dương; các term quan trọng xuất hiện trong paper gold nên BM25 đưa đúng paper lên hạng 1.
+    \vspace{.2cm}
+    \small Cả hai query chỉ có một gold dương (Q108 khớp 5/9 term, Q116 khớp 6/11 term); các term đặc thù xuất hiện trong paper gold nên BM25 đưa đúng paper lên hạng 1.
 \end{frame}
 
 % SLIDE 22: BAD CASES
@@ -1017,11 +1019,11 @@
                 \scriptsize
                 \begin{itemize}\setlength{\itemsep}{2pt}
                     \item Query hỏi dependency-based model và non-local syntax.
-                    \item Top 1: 184487889, Inter-sentence Relation Extraction with Document-level Graph Convolutional Neural Network; score 26.602785.
+                    \item Top 1: 184487889, Inter-sentence Relation Extraction with Document-level Graph Convolutional Neural Network; score 26.604581.
                     \item Qrels: 0/4 gold trong top 100; AP@100=0.
-                    \item Gold 1774259 --- Bidirectional Recurrent Convolutional Neural Network for Relation Classification chỉ khớp depend/model/relat.
+                    \item Gold 1774259 --- Bidirectional Recurrent Convolutional Neural Network for Relation Classification (hạng 5.954, score 7.989288) chỉ khớp depend/model/relat (3/15 term).
                 \end{itemize}
-                Top 1 có overlap local/depend/non/relat/extract/syntact nhưng không có qrel dương.
+                Top 1 khớp 8/15 term (local, depend, non, relat, extract, captur, syntact, model) nhưng không có qrel dương.
             \end{alertblock}
         \end{column}
         \begin{column}{.48\textwidth}
@@ -1029,11 +1031,11 @@
                 \scriptsize
                 \begin{itemize}\setlength{\itemsep}{2pt}
                     \item Query hỏi generalizability và catastrophic forgetting.
-                    \item Top 1: 247446604, Continual Prompt Tuning for Dialog State Tracking; score 38.162368.
+                    \item Top 1: 247446604, Continual Prompt Tuning for Dialog State Tracking; score 38.165459.
                     \item Qrels: 0/2 gold trong top 100; AP@100=0.
-                    \item Gold 230433941 --- Prefix-Tuning: Optimizing Continuous Prompts for Generation khớp model/prompt/train/tune nhưng thiếu nhiều query term.
+                    \item Gold 230433941 --- Prefix-Tuning: Optimizing Continuous Prompts for Generation (hạng 413, score 14.230363) chỉ khớp model/prompt/train/tune (4/15 term).
                 \end{itemize}
-                Top 1 được cộng điểm lớn bởi \term{forget}=9.3209, \term{prompt}=7.3104, \term{catastroph}=5.4480.
+                Top 1 được cộng điểm lớn bởi \term{forget}=9.3214, \term{prompt}=7.3108, \term{catastroph}=5.4487.
             \end{alertblock}
         \end{column}
     \end{columns}
@@ -1074,7 +1076,7 @@
     \end{columns}
     \vspace{.12cm}
     \begin{block}{\footnotesize Kết luận}
-        \small E2 (T1 / II / BM25) tối ưu MAP@100; PII dùng khi cần phrase.
+        \small E2 (T1 / II / BM25) đạt MAP@100 cao nhất trong các cấu hình khảo sát; PII dùng khi cần tìm kiếm cụm từ.
     \end{block}
 \end{frame}
 
