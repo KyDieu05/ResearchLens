@@ -821,13 +821,13 @@
             \footnotesize Tổng cộng 16 cấu hình (8 trên Cranfield, 8 trên LitSearch).
         \end{column}
         \begin{column}{.49\textwidth}
-            \textbf{Protocol đánh giá hiện hành}
+            \textbf{Protocol đánh giá}
             \begin{itemize}\setlength{\itemsep}{2pt}\footnotesize
-                \item Mỗi truy vấn trả tối đa $k=100$ tài liệu có score dương (loại trùng ID, giữ thứ tự rank).
-                \item Quy tắc nhãn nhị phân: relevant nếu $\text{qrel} > 0$.
-                \item Mặc định loại các truy vấn không có qrel dương khỏi tập đánh giá macro $Q$.
-                \item \term{AP@100} tính qua thư viện chuẩn \term{ir-measures} (\term{pytrec\_eval}); giữ nguyên thứ tự tie-break $(-\text{score},\text{doc\_id})$.
-                \item \textbf{P, R, F1} tính trên danh sách trả về độ dài biến thiên ($\le 100$) rồi macro-average.
+                \item Mỗi truy vấn trả tối đa $k=100$ tài liệu có điểm dương; hòa điểm sắp tăng dần theo \term{doc\_id}.
+                \item Nhãn nhị phân: Cranfield $1..4$ liên quan ($-1$ không liên quan); LitSearch $\text{relevance} > 0$.
+                \item Tính trung bình trên toàn bộ truy vấn (225 Cranfield, 597 LitSearch); truy vấn thiếu/rỗng nhận $0.0$.
+                \item Cài đặt trực tiếp bộ đánh giá (đã đối chiếu với \term{pytrec\_eval}); loại trùng ID.
+                \item Dùng cutoff cố định $k=100$ cho \textbf{MAP@100, P@100, R@100, F1@100}.
             \end{itemize}
         \end{column}
     \end{columns}
@@ -841,7 +841,7 @@
             \node[box] (a) at (-5.25,0) {Cô lập T1 vs T2\\(giữ II, ranker)};
             \node[box, text width=3.05cm] (b) at (-1.7,0) {Cô lập TF-IDF/BM25\\(giữ T1/T2, II)};
             \node[box] (c) at (1.85,0) {Cô lập II vs PII\\(giữ term, ranker)};
-            \node[box, fill=best!15, draw=best!80!black] (d) at (5.3,0) {Đo MAP@100,\\P, R, F1 macro};
+            \node[box, fill=best!15, draw=best!80!black, text width=3.15cm] (d) at (5.35,0) {Đo MAP@100,\\P@100, R@100, F1@100};
             \draw[arrow](a.east)--(b.west);
             \draw[arrow](b.east)--(c.west);
             \draw[arrow](c.east)--(d.west);
@@ -854,38 +854,38 @@
     \scriptsize
     \begin{columns}[T,onlytextwidth]
         \begin{column}{.48\textwidth}
-            \textbf{\footnotesize Precision, Recall, F1 (chất lượng tập kết quả)}
-            \begin{block}{\scriptsize Công thức từng truy vấn và macro-average}
+            \textbf{\footnotesize P@100, R@100, F1@100 (tập kết quả)}
+            \begin{block}{\scriptsize Công thức tại cutoff $k=100$ và trung bình}
                 \vspace{-.24cm}
                 \begin{align*}
-                    P(q) &= \frac{|A_q\cap G_q|}{|A_q|}, \qquad
-                    R(q) = \frac{|A_q\cap G_q|}{|G_q|} \\[-2pt]
-                    F1(q) &= \frac{2P(q)R(q)}{P(q)+R(q)}, \quad
+                    P@k(q) &= \frac{|A_{q,k}\cap G_q|}{k}, \qquad
+                    R@k(q) = \frac{|A_{q,k}\cap G_q|}{|G_q|} \\[-2pt]
+                    F1@k(q) &= \frac{2\,P@k(q)\,R@k(q)}{P@k(q)+R@k(q)}, \quad
                     \overline{M} = \frac{1}{|Q|}\sum_{q\in Q}M(q)
                 \end{align*}
                 \vspace{-.36cm}
             \end{block}
             \vspace{-.08cm}
-            \renewcommand{\arraystretch}{0.88}
-            \begin{tabular}{@{}p{1.55cm}p{5.0cm}@{}}
+            \renewcommand{\arraystretch}{0.92}
+            \begin{tabular}{@{}p{1.45cm}p{5.15cm}@{}}
                 \toprule
                 Ký hiệu & Ý nghĩa \\
                 \midrule
-                $q,\; Q$ & Một truy vấn; tập query có qrel dương \\
-                $A_q$ & Tập tài liệu trả về (đã bỏ trùng, $\le k$) \\
+                $q,\; Q$ & Một truy vấn; toàn bộ tập truy vấn \\
+                $A_{q,k}$ & Top $k$ tài liệu trả về (không trùng) \\
                 $G_q$ & Tập tài liệu liên quan theo qrels \\
-                $|A_q\cap G_q|$ & Số tài liệu liên quan tìm được \\
-                $P(q),\; R(q)$ & Độ chính xác; độ phủ của query $q$ \\
-                $F1(q),\; M$ & Trung bình điều hòa; $M\in\{P,R,F1\}$ \\
+                $|A_{q,k}\cap G_q|$ & Số tài liệu liên quan trong top $k$ \\
+                $P@k,\; R@k$ & Độ chính xác tại $k$; độ phủ tại $k$ \\
+                $F1@k,\; M$ & Trung bình điều hòa ($P@k, R@k, F1@k$) \\
                 \bottomrule
             \end{tabular}
             \vspace{.03cm}
 
-            {\fontsize{6.3}{7.5}\selectfont Nếu $A_q=\emptyset$ hoặc mẫu $=0$, code trả $0$. F1 tính từng query rồi mới lấy trung bình (không lấy từ $\overline{P},\overline{R}$).}
+            {\fontsize{6.3}{7.5}\selectfont Mẫu số $P@k$ cố định là $k=100$. Nếu danh sách rỗng hoặc mẫu $=0$, trả $0$. $F1@k$ tính từng query trước khi lấy trung bình.}
         \end{column}
         \begin{column}{.49\textwidth}
-            \textbf{\footnotesize AP@k và MAP@k (chất lượng thứ tự xếp hạng)}
-            \begin{block}{\scriptsize Công thức qua \term{ir-measures} ($k=100$)}
+            \textbf{\footnotesize AP@100 và MAP@100 (thứ tự xếp hạng)}
+            \begin{block}{\scriptsize Công thức tại cutoff $k=100$}
                 \vspace{-.24cm}
                 \begin{align*}
                     P_q@i &= \frac{\sum_{j=1}^{i}\operatorname{rel}_q(j)}{i}, \quad
@@ -900,60 +900,67 @@
                 \toprule
                 Ký hiệu & Ý nghĩa \\
                 \midrule
-                $k$ & Giới hạn hạng đánh giá (protocol: $100$) \\
+                $k$ & Giới hạn hạng đánh giá ($k=100$) \\
                 $n_q$ & Số tài liệu trả về cho query $q$ \\
                 $i,\; j$ & Vị trí trong danh sách xếp hạng (từ $1$) \\
                 $\operatorname{rel}_q(i)$ & $1$ nếu hạng $i$ liên quan, ngược lại $0$ \\
                 $P_q@i$ & Precision tính từ hạng $1$ đến hạng $i$ \\
-                $|G_q|$ & Tổng tài liệu liên quan (gồm ngoài top $k$) \\
+                $|G_q|$ & Tổng tài liệu liên quan theo qrels \\
                 \bottomrule
             \end{tabular}
             \vspace{.03cm}
 
-            {\fontsize{6.3}{7.5}\selectfont Mẫu số $AP@k$ là $|G_q|$ (tổng judged relevant), \emph{không} phải số relevant tìm được trong top $k$.}
+            {\fontsize{6.3}{7.5}\selectfont Mẫu số $AP@k$ là $|G_q|$ (tổng tài liệu liên quan), \emph{không} phải số liên quan tìm được trong top $k$.}
         \end{column}
     \end{columns}
 \end{frame}
 
 % SLIDE 19: CRANFIELD RESULT
 \begin{frame}{Kết quả thực nghiệm trên Cranfield}
-    \small 225 query; so sánh II để cô lập T1/T2 và ranker. PII có keyword metrics trùng theo cặp tương ứng.
+    \small 225 query; 1.400 tài liệu; 1.837 qrels. Các cặp II và PII (E1=E5, E2=E6, E3=E7, E4=E8) cho kết quả giống hệt nhau.
+
     \vspace{.22cm}
-    \centering
+    \begin{center}
     \begin{tabular}{lrrrr}
         \toprule
-        Cấu hình & MAP@100 & P macro & R macro & F1 macro \\
+        Cấu hình & MAP@100 & P@100 & R@100 & F1@100 \\
         \midrule
-        E1 --- T1 / TF-IDF & .287376 & .050400 & .745664 & .091679 \\
-        \rowcolor{best!20}E2 --- T1 / BM25 & \textbf{.301605} & .050044 & .744081 & .091121 \\
-        E3 --- T2 / TF-IDF & .287196 & .050578 & \textbf{.747010} & \textbf{.092000} \\
-        E4 --- T2 / BM25 & .301241 & .050044 & .743843 & .091117 \\
+        E1 --- T1 / TF-IDF & 0.284756 & 0.049822 & 0.736916 & 0.090666 \\
+        \rowcolor{best!20}E2 --- T1 / BM25 & \textbf{0.301599} & \textbf{0.050044} & \textbf{0.744081} & \textbf{0.091121} \\
+        E3 --- T2 / TF-IDF & 0.282951 & 0.049956 & 0.738300 & 0.090864 \\
+        E4 --- T2 / BM25 & 0.301231 & \textbf{0.050044} & 0.743843 & 0.091117 \\
         \bottomrule
     \end{tabular}
-    \vspace{.35cm}
+    \end{center}
+    \vspace{.22cm}
     \begin{itemize}\setlength{\itemsep}{3pt}\small
-        \item E2 đứng đầu theo MAP; E3 nhỉnh hơn ở macro P/R/F1.
-        \item Chọn E2 nếu mục tiêu là tối ưu MAP@100, không phải vì thắng mọi metric.
+        \item E2 (T1 / BM25) dẫn đầu trên MAP@100 ($+5{,}9\%$ so với E1), R@100, F1@100 và đồng hạng nhất ở P@100 với E4.
+        \item Lọc T2 làm giảm nhẹ MAP@100 ở cả TF-IDF ($-0{,}6\%$) và BM25 ($-0{,}1\%$); E3 thấp nhất về MAP@100.
     \end{itemize}
 \end{frame}
 
 % SLIDE 20: LITSEARCH RESULT
 \begin{frame}{Kết quả thực nghiệm trên LitSearch}
-    \small 597 query; 64.183 paper; 639 qrels dương.
+    \small 597 query; 64.183 paper; 639 qrels. Các cặp II và PII (E1=E5, E2=E6, E3=E7, E4=E8) cho thứ hạng giống hệt nhau.
+
     \vspace{.22cm}
-    \centering
+    \begin{center}
     \begin{tabular}{lrrrr}
         \toprule
-        Cấu hình & MAP@100 & P macro & R macro & F1 macro \\
+        Cấu hình & MAP@100 & P@100 & R@100 & F1@100 \\
         \midrule
-        E1 --- T1 / TF-IDF & .253783 & .007186 & .677499 & .014210 \\
-        \rowcolor{best!20}E2 --- T1 / BM25 & \textbf{.393417} & .008208 & .777722 & .016232 \\
-        E3 --- T2 / TF-IDF & .267186 & .007404 & .698437 & .014640 \\
-        E4 --- T2 / BM25 & .391353 & \textbf{.008224} & \textbf{.779397} & \textbf{.016265} \\
+        E1 --- T1 / TF-IDF & 0.236883 & 0.007286 & 0.688107 & 0.014409 \\
+        \rowcolor{best!20}E2 --- T1 / BM25 & \textbf{0.393590} & 0.008224 & 0.779397 & 0.016265 \\
+        E3 --- T2 / TF-IDF & 0.254236 & 0.007504 & 0.708543 & 0.014839 \\
+        E4 --- T2 / BM25 & 0.391433 & \textbf{0.008241} & \textbf{0.781072} & \textbf{0.016298} \\
         \bottomrule
     \end{tabular}
-    \par\vspace{.3cm}
-    \noindent\parbox{.96\textwidth}{\small BM25 T1 tăng MAP tuyệt đối .139634 (khoảng 55\% tương đối) so với TF-IDF. Qrels thưa ($\sim$1,07 positive/query); không có nhãn dương không đồng nghĩa chắc chắn không liên quan.}
+    \end{center}
+    \vspace{.22cm}
+    \begin{itemize}\setlength{\itemsep}{3pt}\small
+        \item E2 (T1 / BM25) đạt MAP@100 cao nhất (tăng $0.156707$, tương đương $+66{,}2\%$ so với E1); E4 nhỉnh hơn ở P@100, R@100 và F1@100.
+        \item Lọc T2 tăng MAP@100 của TF-IDF ($+7{,}3\%$) nhưng giảm nhẹ BM25 ($-0{,}5\%$); P@100 thấp do qrels thưa ($\sim$1,07 bài liên quan/query).
+    \end{itemize}
 \end{frame}
 
 % SLIDE 21: GOOD CASES
@@ -1041,13 +1048,13 @@
             \textbf{\small Quyết định hiện tại theo bằng chứng}
             \vspace{.1cm}
             \small
-            \begin{tabular}{@{}p{1.6cm}p{4.95cm}@{}}
+            \begin{tabular}{@{}p{1.6cm} >{\raggedright\arraybackslash}p{4.95cm}@{}}
                 \toprule
                 Quyết định & Bằng chứng \\
                 \midrule
-                T1 & BM25 MAP cao hơn T2 trên cả hai corpus. \\
-                BM25 & MAP tốt nhất: C .301605; L .393417. \\
-                II & Keyword metrics trùng PII và index gọn hơn. \\
+                T1 & BM25 MAP@100 cao hơn T2 trên cả hai corpus. \\
+                BM25 & MAP@100 tốt nhất: Cranfield 0,3016; LitSearch 0,3936. \\
+                II & Kết quả xếp hạng trùng PII và index gọn hơn. \\
                 PII & Chỉ cần bật khi phrase search là yêu cầu. \\
                 \bottomrule
             \end{tabular}
@@ -1066,7 +1073,7 @@
         \end{column}
     \end{columns}
     \vspace{.12cm}
-    \begin{block}{\footnotesize Kết luận tạm thời (chờ nhóm chốt kết quả)}
+    \begin{block}{\footnotesize Kết luận}
         \small E2 (T1 / II / BM25) tối ưu MAP@100; PII dùng khi cần phrase.
     \end{block}
 \end{frame}
